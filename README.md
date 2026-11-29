@@ -117,10 +117,10 @@ The code picks which facts go into each nudge, and Claude only writes the wordin
 
 **Example conversation**
 
-> **beni:** hey maya! 🌱 you're home dec 18–jan 10. your plan covers 2 dental cleanings a year at $0 (p. 6) and you haven't used either. want me to find a time?
-> **maya:** sure, what's free?
-> **beni:** you're open thu dec 21, 10am–1pm. want me to hold 10am for a cleaning? reply yes or no.
-> **maya:** yes
+> **beni:** hey maya! 🌱 you're home dec 18–jan 10. your plan covers 2 dental cleanings a year at $0 (p. 6) and you haven't used either. want me to find a time?\
+> **maya:** sure, what's free?\
+> **beni:** you're open thu dec 21, 10am–1pm. want me to hold 10am for a cleaning? reply yes or no.\
+> **maya:** yes\
 > **beni:** done, it's on your calendar as a hold. you'll still need to book with the dentist.
 
 ## Product principles
