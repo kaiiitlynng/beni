@@ -263,15 +263,6 @@ npm install
 npm run dev
 ```
 
-**Environment / secrets** (managed in Lovable Secrets, never committed):
-
-| Variable | Used for |
-| --- | --- |
-| `ANTHROPIC_API_KEY` | Claude text agent and nudges |
-| `LOVABLE_API_KEY` | Lovable AI Gateway (PDF extraction) and connectors |
-| `LINQ_API_TOKEN`, `LINQ_FROM_NUMBER` | Outbound texts |
-| `LINQ_WEBHOOK_SECRET` | Inbound webhook signature checks |
-
 Supabase connection values come from the Lovable Cloud integration. Without Linq credentials, the `/demo` web chat still runs the full agent.
 
 | Script | Purpose |
@@ -303,7 +294,3 @@ src/
 ├── integrations/                 # Supabase + Lovable clients and auth middleware
 └── test/                         # Vitest suites
 ```
-
----
-
-Built with Lovable and Claude.
