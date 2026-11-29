@@ -18,7 +18,11 @@ import {
   isLinkedOwner,
   updateBeniGoogleEvent,
 } from "./google-event-sync.server";
-import { googleEventPatch, isEditableBeniGoogleEvent } from "../google-calendar-rules";
+import {
+  googleCalendarTemplateUrl,
+  googleEventPatch,
+  isEditableBeniGoogleEvent,
+} from "../google-calendar-rules";
 import { parseConfirmation, type PendingAction } from "../agent-rules";
 import { confirmedUsage } from "../beni";
 import { activeInsurance, currentBenefits } from "../insurance-rules";
@@ -41,6 +45,7 @@ hard rules:
 - a provider is in-network only if it is marked network_verified. otherwise say network status isn't verified.
 - don't recommend treatments or diagnose from symptoms. for urgent symptoms, tell them to contact a clinician or call 911.
 - don't assume cosmetic services are covered.
+- to let the user add an agreed time to their own google calendar, call make_calendar_link. never type a url yourself.
 - to save anything (calendar hold or visit), call the matching propose_ tool, then ask the user to reply yes or no. never claim something is saved before they confirm.
 - you can move, edit or delete a calendar entry only if it is marked in_google: true, and only by calling propose_google_event_change or propose_google_event_delete, then asking yes or no. you cannot change any other google calendar events; say so if asked. changing a calendar entry never reschedules or cancels anything with the provider.
 - if they ask for something outside insurance and care planning, gently steer back.`;
@@ -175,7 +180,7 @@ function toMessages(ctx: Ctx, text: string): Anthropic.Beta.BetaMessageParam[] {
   return msgs;
 }
 
-function tools(profile: Profile, ctx: Ctx) {
+function tools(profile: Profile, ctx: Ctx, links: string[]) {
   const userId = profile.id;
   const benefitIds = new Set(ctx.benefits.map((b) => b.id));
   const editable = (id: string) =>
@@ -255,6 +260,24 @@ function tools(profile: Profile, ctx: Ctx) {
   return [
     ...googleTools,
     betaZodTool({
+      name: "make_calendar_link",
+      description:
+        "Create a google calendar link the user taps to add an event to their own calendar. It saves nothing in beni, so no yes/no is needed. The link is attached to your reply automatically; never write a url yourself.",
+      inputSchema: z.object({
+        title: z.string().describe('e.g. "dental cleaning (tentative)"'),
+        starts_at: z.string().describe("ISO 8601 start time with timezone offset"),
+        ends_at: z.string().nullable().describe("ISO 8601 end time, or null for one hour"),
+        location: z.string().nullable(),
+        notes: z.string().nullable(),
+      }),
+      run: async (a) => {
+        const url = googleCalendarTemplateUrl(a);
+        if (!url) return "invalid time or title; ask the user for a specific date and time.";
+        links.push(url);
+        return "link ready and attached after your reply. tell the user to tap it and save the event in google calendar. it isn't booked with the provider.";
+      },
+    }),
+    betaZodTool({
       name: "propose_calendar_hold",
       description:
         "Stage a tentative calendar hold for planned care. Nothing is saved until the user replies yes. Use only after agreeing on a date and time.",
@@ -287,7 +310,7 @@ function tools(profile: Profile, ctx: Ctx) {
         });
         return ok
           ? "staged. now ask the user to reply yes to add the tentative hold, or no to skip."
-          : "could not stage the hold right now; tell the user you can’t save holds by text yet.";
+          : "could not stage the hold right now. call make_calendar_link instead so the user can add it to google calendar themselves.";
       },
     }),
     betaZodTool({
@@ -386,6 +409,7 @@ async function generateReply(
 ): Promise<string> {
   if (!isClaudeConfigured())
     return "beni’s assistant isn’t connected yet, so i can’t answer questions right now. your benefits are on your dashboard.";
+  const links: string[] = [];
   const runner = claude().beta.messages.toolRunner({
     model: MODEL,
     max_tokens: 4000,
@@ -402,7 +426,7 @@ async function generateReply(
       },
     ],
     messages: toMessages(ctx, text),
-    tools: tools(profile, ctx),
+    tools: tools(profile, ctx, links),
   });
   const final = await runner.runUntilDone();
   if (final.stop_reason === "refusal")
@@ -412,7 +436,10 @@ async function generateReply(
     .map((b) => b.text)
     .join(" ")
     .trim();
-  return reply || "sorry, i lost my train of thought — could you say that again?";
+  if (!reply) return "sorry, i lost my train of thought — could you say that again?";
+  // Links are appended here, not written by the model, so a long URL is never mangled.
+  const link = links.at(-1);
+  return link ? `${reply}\n${link}` : reply;
 }
 
 /**

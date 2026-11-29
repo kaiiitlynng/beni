@@ -53,3 +53,20 @@ export function googleEventPatch(current: { starts_at: string; ends_at: string |
   if (!Object.keys(patch).length) return { ok: false, error: 'Nothing to change.' };
   return { ok: true, patch, local };
 }
+
+/**
+ * Builds a Google Calendar "add event" link. Opening it shows a pre-filled event that the user
+ * saves themselves, so it needs no connection and writes nothing on Beni's side.
+ */
+export function googleCalendarTemplateUrl(e: { title: string; starts_at: string; ends_at?: string | null; location?: string | null; notes?: string | null }): string | null {
+  const iso = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/;
+  if (!iso.test(e.starts_at) || (e.ends_at && !iso.test(e.ends_at))) return null;
+  const start = Date.parse(e.starts_at), end = e.ends_at ? Date.parse(e.ends_at) : start + 3600000;
+  if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start || !e.title.trim()) return null;
+  const stamp = (ms: number) => new Date(ms).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+  const params = new URLSearchParams({ action: 'TEMPLATE', text: e.title.trim(), dates: `${stamp(start)}/${stamp(end)}` });
+  const details = [e.notes?.trim(), 'Added from Beni. This is not a booking with a healthcare provider.'].filter(Boolean).join('\n\n');
+  params.set('details', details);
+  if (e.location?.trim()) params.set('location', e.location.trim());
+  return `https://calendar.google.com/calendar/render?${params.toString()}`;
+}
