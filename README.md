@@ -7,7 +7,7 @@ Built for the **[Women in AI x Lovable Hackathon](https://luma.com/lw202zjx?tk=3
 🌐 **Live app:** [beni-ai.lovable.app](https://beni-ai.lovable.app)  
 🎥 **Demo video:** [loom.com/share/beni](https://www.loom.com/share/dc2539fc581240d48c0d13d82b541702)
 
----
+
 
 ## Table of contents
 
@@ -25,7 +25,7 @@ Built for the **[Women in AI x Lovable Hackathon](https://luma.com/lw202zjx?tk=3
 12. [Running locally](#running-locally)
 13. [Project structure](#project-structure)
 
----
+
 
 ## The problem
 
