@@ -1,5 +1,9 @@
 # beni foundation
  
+# Mobile onboarding walkthrough
+- [x] Create a playful no-save demo with short guided steps and iPhone Messages instructions
+- [x] Verify mobile walkthrough, back/restart, no-save behavior, and account link
+ 
 # Calendar usability and accessibility
 - [x] Restrict linked Google calendar reads and exports to Julie’s verified account
 - [x] English dates and 12-hour local times across Beni; remove decorative page slogans

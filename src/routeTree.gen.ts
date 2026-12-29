@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as OnboardingDemoRouteImport } from './routes/onboarding-demo'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedActivityRouteImport } from './routes/_authenticated/activity'
 import { Route as AuthenticatedBenefitsRouteImport } from './routes/_authenticated/benefits'
@@ -37,6 +38,11 @@ const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OnboardingDemoRoute = OnboardingDemoRouteImport.update({
+  id: '/onboarding-demo',
+  path: '/onboarding-demo',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
@@ -103,6 +109,7 @@ const ApiPublicCronRemindersRoute = ApiPublicCronRemindersRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/onboarding-demo': typeof OnboardingDemoRoute
   '/reset-password': typeof ResetPasswordRoute
   '/activity': typeof AuthenticatedActivityRoute
   '/benefits': typeof AuthenticatedBenefitsRoute
@@ -119,6 +126,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/onboarding-demo': typeof OnboardingDemoRoute
   '/reset-password': typeof ResetPasswordRoute
   '/activity': typeof AuthenticatedActivityRoute
   '/benefits': typeof AuthenticatedBenefitsRoute
@@ -137,6 +145,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
+  '/onboarding-demo': typeof OnboardingDemoRoute
   '/reset-password': typeof ResetPasswordRoute
   '/_authenticated/activity': typeof AuthenticatedActivityRoute
   '/_authenticated/benefits': typeof AuthenticatedBenefitsRoute
@@ -155,6 +164,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
+    | '/onboarding-demo'
     | '/reset-password'
     | '/activity'
     | '/benefits'
@@ -171,6 +181,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/onboarding-demo'
     | '/reset-password'
     | '/activity'
     | '/benefits'
@@ -188,6 +199,7 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/auth'
+    | '/onboarding-demo'
     | '/reset-password'
     | '/_authenticated/activity'
     | '/_authenticated/benefits'
@@ -206,6 +218,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
+  OnboardingDemoRoute: typeof OnboardingDemoRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   ApiPublicLinqWebhookRoute: typeof ApiPublicLinqWebhookRoute
   ApiPublicCronRemindersRoute: typeof ApiPublicCronRemindersRoute
@@ -232,6 +245,13 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/onboarding-demo': {
+      id: '/onboarding-demo'
+      path: '/onboarding-demo'
+      fullPath: '/onboarding-demo'
+      preLoaderRoute: typeof OnboardingDemoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/reset-password': {
@@ -352,6 +372,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
+  OnboardingDemoRoute: OnboardingDemoRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   ApiPublicLinqWebhookRoute: ApiPublicLinqWebhookRoute,
   ApiPublicCronRemindersRoute: ApiPublicCronRemindersRoute,
