@@ -327,25 +327,17 @@ button,a,input { -webkit-tap-highlight-color: transparent; }
 .beni-demo-canvas { position: relative; width: min(100%, 390px); min-height: 100dvh; background: var(--background); color: var(--foreground); isolation: isolate; overflow: hidden; }
 .beni-demo-top { padding: max(24px, env(safe-area-inset-top)) 24px 0; display: flex; justify-content: space-between; align-items: center; }
 .beni-demo-top .wordmark { font-size: 38px; }
-.beni-demo-label { font-size: 12px; color: var(--muted-foreground); }
 .beni-demo-intro { padding: 28px 24px 0; position: relative; z-index: 3; }
 .beni-demo-intro h1 { font-size: 48px; line-height: 1.08; }
-.beni-demo-intro > p { font-size: 16px; line-height: 1.55; color: var(--muted-foreground); margin-top: 16px; }
 .beni-demo-actions { display: grid; gap: 4px; margin-top: 24px; }
 .beni-demo-actions > button { min-height: 44px; font-size: 16px; }
 .beni-demo-actions > button:first-child { min-height: 56px; box-shadow: none; }
-.beni-bubble-playground { height: 300px; position: relative; margin-top: 8px; }
-.beni-play-bubble { position: absolute; max-width: 280px; min-height: 56px; font-size: 16px; line-height: 1.4; padding: 16px; text-align: left; display: flex; align-items: center; gap: 12px; touch-action: none; user-select: none; cursor: grab; box-shadow: none; transition: background 90ms, outline-color 90ms; }
-.beni-play-bubble:active { cursor: grabbing; }
-.beni-play-bubble:focus-visible { outline: 3px solid var(--ring); outline-offset: 4px; }
-.beni-play-bubble[aria-pressed=true] { background: var(--primary); color: var(--primary-foreground); outline: 2px solid var(--muted-foreground); outline-offset: 4px; }
-.beni-play-bubble-0 { left: 24px; top: 22px; }
-.beni-play-bubble-1 { right: 24px; top: 112px; border-radius: 15px 15px 4px 15px; }
-.beni-play-bubble-2 { left: 24px; top: 198px; }
-.beni-bubble-check { margin-left: auto; font-size: 14px; min-width: 10px; }
-.beni-play-help { position: absolute; top: 286px; left: 24px; font-size: 12px; color: var(--muted-foreground); }
-.beni-demo-selected { position: relative; z-index: 2; font-size: 13px; line-height: 1.5; color: var(--muted-foreground); padding: 20px 24px 174px; max-width: 300px; }
-.beni-traveling-avatar { position: absolute; bottom: -24px; right: 22px; width: 160px; height: 160px; z-index: 1; transform: translate(var(--beni-look-x, 0px), var(--beni-look-y, 0px)) rotate(-8deg); transition: transform 350ms cubic-bezier(.2,.8,.3,1.15), width 350ms, height 350ms, bottom 350ms, right 350ms; pointer-events: none; }
+.beni-bubble-playground { height: 300px; position: relative; margin-top: 24px; pointer-events: none; }
+.beni-play-bubble { position: absolute; max-width: 280px; min-height: 56px; font-size: 16px; line-height: 1.4; padding: 16px; text-align: left; display: flex; align-items: center; gap: 12px; user-select: none; box-shadow: none; }
+.beni-play-bubble-0 { left: 24px; top: 22px; transform: rotate(-3deg); }
+.beni-play-bubble-1 { right: 24px; top: 112px; border-radius: 15px 15px 4px 15px; transform: rotate(4deg); }
+.beni-play-bubble-2 { left: 24px; top: 198px; transform: rotate(-3deg); }
+.beni-traveling-avatar { position: absolute; bottom: -24px; right: 22px; width: 160px; height: 160px; z-index: 1; transform: rotate(-8deg); transition: transform 350ms cubic-bezier(.2,.8,.3,1.15), width 350ms, height 350ms, bottom 350ms, right 350ms; pointer-events: none; }
 .beni-traveling-avatar .phone-avatar { width: 100%; height: 100%; font-size: 110px; background: var(--primary); color: var(--primary-foreground); }
 .beni-demo-started .beni-traveling-avatar { top: 18px; right: 18px; bottom: auto; width: 44px; height: 44px; transform: rotate(0); z-index: 3; }
 .beni-demo-started .beni-traveling-avatar .phone-avatar { font-size: 27px; }
@@ -353,8 +345,6 @@ button,a,input { -webkit-tap-highlight-color: transparent; }
 .beni-demo-existing .setup-header { padding-right: 52px; }
 .beni-demo-existing .setup-walkthrough { margin-top: 24px; }
 .beni-demo-existing .setup-title { font-size: 38px; }
-.beni-first-text { padding: 80px 24px 0; font-size: 14px; color: var(--muted-foreground); }
-.beni-demo-existing:has(.beni-first-text) .setup-header { min-height: 72px; }
 @media (min-width: 600px) { .beni-demo-browser { padding: 24px; } .beni-demo-canvas { min-height: 844px; border: 1px solid var(--border); border-radius: var(--radius); } }
-@media (max-height: 820px) and (max-width: 599px) { .beni-demo-intro { padding-top: 24px; } .beni-demo-actions { margin-top: 16px; } .beni-bubble-playground { height: 292px; } .beni-demo-selected { padding-bottom: 140px; } }
-@media (prefers-reduced-motion: reduce) { .beni-traveling-avatar { transition: opacity 150ms; transform: none; } .beni-play-bubble { transform: none !important; touch-action: auto; cursor: pointer; } .beni-demo-actions button { transition: none; } }
+@media (max-height: 820px) and (max-width: 599px) { .beni-demo-intro { padding-top: 24px; } .beni-demo-actions { margin-top: 16px; } .beni-bubble-playground { height: 292px; } }
+@media (prefers-reduced-motion: reduce) { .beni-traveling-avatar { transition: opacity 150ms; transform: none; } .beni-play-bubble { transform: none !important; } .beni-demo-actions button { transition: none; } }
