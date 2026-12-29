@@ -26,7 +26,7 @@ Keep Beni’s dental, vision, preventive-care, benefits-review and finding-time 
 | 4. Name and style | Live “Hey, Sam” greeting; then “Keep it short,” “Give me details,” or “Make it fun,” each previewing the same message. Default “Make it fun”; Skip available. | Greeting responds to typing, then style options slide up and the avatar reacts. | Input, Button, existing card/radius styles, display font and accent pair. |
 | 5. Where to text | “Messages” or “Right here in the app.” “You can switch any time. Your conversation comes with you.” Messages opens a simulated contact/first-text sheet with Save contact, Open Messages and Didn’t open?/Copy number. | Cards tilt on press; avatar hops toward the choice and the chosen card expands into chat. | Card, Button, Drawer, existing radius/spacing, `b.` avatar, primary and secondary pairs. |
 
-Both destinations enter the same local chat. Contact saving and opening Messages are simulated, not real `sms:` links or contact downloads. Copy uses a clearly identified sample number, never Julie’s real number. “I already have an account” opens a simulated returning-user path without real sign-in.
+Both destinations enter local chat. No `sms:` links/contact downloads; copy a labeled sample number, never Julie’s. Existing-account link opens a simulated returning-user path.
 
 Terms links open calm prototype sheets, not invented binding policies. Consent starts unchecked and never changes real consent. Skip/use-chat alternatives prevent dead ends.
 
@@ -58,15 +58,15 @@ Keep sample data separate from live data. No finding: say so and ask one helpful
 
 ## New compositions and technical details
 
-Flow-specific compositions, all built from existing tokens/controls:
-1. MobileDemoShell: phone-sized canvas, safe areas, keyboard-aware actions and push/back transitions.
-2. TravelingBeniAvatar/BubblePlayground: existing avatar and bubbles, bounded pointer dragging and transform motion.
-3. PhoneCodeSteps/NameStyleStep: existing inputs, OTP, select and buttons.
-4. TextDestinationSheet: simulated contact/Messages guidance.
-5. DemoConversation: history, composer, chips and local state.
-6. DemoConnectionCard/UsefulRevealCard/ApprovalCard: existing cards, buttons and sheets.
-7. DemoSettings/DemoControlPanel: drawers, dialogs and switches.
-8. Separate editable conversation script, sample fixtures and pure transition rules.
+New compositions built from existing controls:
+- MobileDemoShell: safe areas, phone canvas, keyboard-aware actions and push/back.
+- TravelingBeniAvatar/BubblePlayground: persistent avatar and bounded draggable bubbles.
+- PhoneCodeSteps/NameStyleStep: input/OTP/select/buttons.
+- TextDestinationSheet: simulated Messages/contact flow.
+- DemoConversation: chips, history, composer and state.
+- DemoConnectionCard/UsefulRevealCard/ApprovalCard: cards/buttons/sheets.
+- DemoSettings/DemoControlPanel: drawers/dialogs/switches.
+- Separate editable script, fixtures and pure transition rules.
 
 Keep the TanStack demo route and metadata; isolate modules/styles from real onboarding. No backend changes, secrets, integrations, model calls or browser persistence. Use one mounted avatar, bounded transforms rather than a physics dependency, and cancelable timers cleaned up on reset/navigation.
 
@@ -87,6 +87,6 @@ Each approval starts only its phase; do not proceed beyond a requested review pa
 
 ## Verification
 
-Add small tests for phone/code validity, code expiry/resend, tone selection, one-ask progression, skip-not-reasked behavior, permission failure, approval gating, STOP/HELP, retry deduplication and reset isolation.
+Tests: phone/code validity, expiry/resend, tone, one-ask progression, skips, denied permissions, approval gating, keywords, retry deduplication and reset.
 
-Browser-check 390×844, 360×800 and a larger preview frame; opening-message carryover, code success/wrong/expired, both destinations, connected/skipped/no-finding branches, declined permissions, approvals, settings, history, reduced motion and button alternatives. Assert no account creation, uploads, real messages, provider calls or private calendar access. Use the platform’s build check after changes. Physical iPhone/Android keyboard and haptics remain separately unverified unless tested on real devices.
+Browser checks at both phone sizes and larger frame: opening-message carryover, all code states, both destinations, connected/skipped/no-finding branches, approvals, settings/history, reduced motion and button alternatives. Assert no account creation, uploads, real SMS/provider calls or private calendar reads. Read platform build checks. Physical-device keyboards/haptics remain unverified without real-device testing.
