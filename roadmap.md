@@ -1,6 +1,8 @@
 # beni foundation
  
 # Mobile onboarding walkthrough
+- [x] Flatten decorative containers and replace vague copy with literal instructions and emoji cues
+- [x] Apply iPhone-friendly safe areas, text sizes and thumb-friendly controls; verify the walkthrough
 - [x] Create a playful no-save demo with short guided steps and iPhone Messages instructions
 - [x] Verify mobile walkthrough, back/restart, no-save behavior, and account link
  
