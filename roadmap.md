@@ -2,7 +2,7 @@
 
 # Conversational mobile demo (staged review)
 - [x] Stage 1: Opening screen, visual avatar and static bubbles; only two entry actions, no metadata
-- [ ] Stage 2: Phone, code, name/style and destination screens — waits for Stage 1 review
+- [x] Stage 2: Phone, code, name/style and destination screens; temporary state and simulated Messages
 - [ ] Stage 3: Conversational useful-moment flow — waits for Stage 2 review
 - [ ] Stage 4: Edge states, chat controls and final accessibility — waits for Stage 3 review
  
