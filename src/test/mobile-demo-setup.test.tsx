@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { MobileDemoSetup } from '@/components/beni/mobile-demo/setup-screens';
-import { canPreviewMessages, demoCodeResult, formatDemoPhone, phoneDigits, validDemoPhone } from '@/components/beni/mobile-demo/setup-rules';
+import { demoCodeResult, formatDemoPhone, phoneDigits, validDemoPhone } from '@/components/beni/mobile-demo/setup-rules';
 
 beforeEach(() => {
   vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} });
@@ -32,7 +32,7 @@ it('locks resend for 30 seconds and verifies only the demo success code', () => 
   expect(screen.getByRole('button', { name: 'Resend code in 30s' })).toBeDisabled();
   for (let second = 0; second < 30; second++) act(() => { vi.advanceTimersByTime(1000); });
   fireEvent.click(screen.getByRole('button', { name: 'Resend code' }));
-  expect(screen.getByRole('status')).toHaveTextContent('A fresh demo code is ready: 123456.');
+  expect(screen.getByRole('status')).toHaveTextContent('A fresh code is ready in the walkthrough.');
   expect(screen.getByRole('button', { name: 'Resend code in 30s' })).toBeDisabled();
   fireEvent.change(screen.getByLabelText('Verification code'), { target: { value: '000000' } });
   fireEvent.click(screen.getByRole('button', { name: 'Verify code' }));
@@ -44,29 +44,38 @@ it('locks resend for 30 seconds and verifies only the demo success code', () => 
   fireEvent.click(screen.getByRole('button', { name: 'Verify code' }));
   expect(screen.getByRole('heading', { name: 'Hey, Sam.' })).toBeVisible();
 });
-it('requires explicit consent and simulated verification before Messages', () => {
-  expect(canPreviewMessages(false, false)).toBe(false);
-  expect(canPreviewMessages(true, false)).toBe(false);
-  expect(canPreviewMessages(false, true)).toBe(false);
-  expect(canPreviewMessages(true, true)).toBe(true);
+function enterNameStep() {
+  fireEvent.change(screen.getByLabelText('Mobile number'), { target: { value: '4155550123' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+  fireEvent.change(screen.getByLabelText('Verification code'), { target: { value: '123456' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Verify code' }));
+}
+it('guides SMS setup without choosing a channel and keeps messaging simulated', () => {
   render(<MobileDemoSetup onExit={vi.fn()} />);
-  expect(screen.getByRole('checkbox')).not.toBeChecked();
-  fireEvent.click(screen.getByRole('button', { name: 'Use in-app instead' }));
+  enterNameStep();
   fireEvent.change(screen.getByLabelText('First name'), { target: { value: 'Kaitlyn' } });
   fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
-  expect(screen.getByRole('button', { name: /Messages See how/ })).toBeDisabled();
-  expect(screen.getByRole('button', { name: /In-app Keep/ })).toHaveAttribute('aria-pressed', 'true');
+  fireEvent.click(screen.getByRole('button', { name: 'Preview Messages' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Preview adding Beni to Contacts' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Preview sending “hi beni”' }));
+  expect(screen.getByLabelText('Messages preview')).toHaveTextContent('hi beni');
+  expect(screen.getByLabelText('Messages preview')).toHaveTextContent('Hey, Kaitlyn!');
+  fireEvent.click(screen.getByRole('button', { name: 'Finish setup preview' }));
+  expect(screen.getByRole('heading', { name: 'All set, Kaitlyn.' })).toBeVisible();
+  expect(document.querySelector('a[href^="sms:"],a[download],input[type="password"],input[type="file"]')).toBeNull();
 });
 it('requires a name, previews style, and completes without accounts or external actions', () => {
   const onExit = vi.fn();
   render(<MobileDemoSetup onExit={onExit} />);
-  fireEvent.click(screen.getByRole('button', { name: 'Use in-app instead' }));
+  enterNameStep();
   fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
   expect(screen.getByRole('alert')).toHaveTextContent('Enter the name');
   fireEvent.change(screen.getByLabelText('First name'), { target: { value: '  Kaitlyn  ' } });
   fireEvent.click(screen.getByRole('button', { name: 'Keep it short' }));
   expect(screen.getByLabelText('Reply preview')).toHaveTextContent('Hey, Kaitlyn. Let’s check your benefits.');
   fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Preview Messages' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Preview sending “hi beni”' }));
   fireEvent.click(screen.getByRole('button', { name: 'Finish setup preview' }));
   expect(screen.getByRole('heading', { name: 'All set, Kaitlyn.' })).toBeVisible();
   expect(screen.getByText('No account was created. The conversational demo is the next stage.')).toBeVisible();

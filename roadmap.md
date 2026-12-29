@@ -1,5 +1,10 @@
 # beni foundation
 
+# Onboarding comment review
+- [x] Simplify setup copy and badges; place code actions together; replace destination choice with SMS guidance
+- [x] Start a separate walkthrough guide and verify mobile flow without external actions
+- [ ] Clarify whole-page “remove” comment — waiting for the intended element
+
 # Conversational mobile demo (staged review)
 - [x] Stage 1: Opening screen, visual avatar and static bubbles; only two entry actions, no metadata
 - [x] Stage 2: Phone, code, name/style and destination screens; temporary state and simulated Messages

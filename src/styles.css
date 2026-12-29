@@ -363,6 +363,11 @@ button,a,input { -webkit-tap-highlight-color: transparent; }
 .beni-setup-footer { display: grid; gap: 6px; margin-top: auto; padding-top: 28px; }
 .beni-setup-footer > button { min-height: 48px; font-size: 17px; }
 .beni-setup-footer > button:first-child { min-height: 56px; box-shadow: none; }
+.beni-setup-code-actions { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.beni-setup-sms-steps { display: grid; gap: 24px; list-style: none; padding: 0; margin: 12px 0 0; }
+.beni-setup-sms-steps li { display: flex; gap: 14px; align-items: flex-start; font-size: 16px; }
+.beni-setup-sms-steps li > span { flex-shrink: 0; font-size: 24px; }
+.beni-setup-sms-steps li p { margin: 6px 0 0; line-height: 1.6; }
 .beni-setup-inline { align-self: flex-start; padding: 0; min-height: 44px; font-size: 15px; }
 .beni-setup-note { font-size: 14px; color: var(--muted-foreground); line-height: 1.6; }
 .beni-setup-note button { min-height: 44px; padding: 0; font-size: inherit; }
