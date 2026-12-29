@@ -4,7 +4,7 @@
 
 Replace `/onboarding-demo` with a playful, phone-first conversation prototype. This is a mobile-browser experience, not an installable or fully functioning phone app. Do not change the homepage, authenticated onboarding, dashboard, calendar, insurance processing, or live messaging integrations.
 
-The current demo uses the shared `SetupFlow`. Give the replacement its own presentation so real account setup remains untouched. Reuse Beni’s existing `b.` avatar, voice, and benefits/calendar/care use cases.
+The current demo shares `SetupFlow`; isolate its replacement to leave real onboarding untouched. Reuse Beni’s `b.` avatar, voice and benefits/calendar/care use cases.
 
 No accounts, real SMS, authentication codes, provider connections, notifications, uploads, bookings, or purchases. Personal entries remain in temporary page state; reset or reload clears them. Use one small “Demo” label, explicit simulated permission sheets, and sample labels on fictional findings rather than repeated disclaimers. Do not describe fictional benefits as the user’s actual coverage.
 
@@ -30,7 +30,7 @@ No new colors, fonts, tokens, avatar art, decorative gradients, marketing sectio
 
 Both destinations enter the same local chat. Contact saving and opening Messages are simulated, not real `sms:` links or contact downloads. Copy uses a clearly identified sample number, never Julie’s real number. “I already have an account” opens a simulated returning-user path without real sign-in.
 
-Terms links open calm prototype sheets identifying their demo role; do not invent binding policies or claim legal acceptance. Consent is unchecked by default and never changes real text consent. A skip/use-chat alternative keeps optional messaging setup from becoming a dead end.
+Terms links open calm prototype sheets, not invented binding policies. Consent starts unchecked and never changes real consent. Skip/use-chat alternatives prevent dead ends.
 
 ## Conversational setup: one ask, one useful result
 
@@ -46,39 +46,37 @@ All remaining moments live in one chat, not additional onboarding pages. Loop: a
 | First approval | Prepare a tentative calendar hold or reminder, with plain summary of action, cost if any, and changes. Approve/Change something/Not now. Confirm only after approval. | Deliberately calm card; no playful binding-action animation. All changes are local simulations, never provider bookings. | Card, Button, Dialog, existing text/border tokens. |
 | Finish | “You’re set” card with first name and texting style only; closing text explains what the demo is watching. Share preview excludes phone, account, policy, prices and health details. | Card settles into the conversation; sharing stays a local preview unless the user explicitly invokes device sharing later. | Card, Button, avatar, display/body type and primary pair. |
 
-Sample data lives in separate editable fixtures, not the live backend. If no useful finding exists, say so plainly and ask one helpful question. When the user goes off script, answer supported Beni topics first; for unsupported questions, explain the prototype’s limit without pretending to use live AI, then offer a relevant continuation.
+Keep sample data separate from live data. No finding: say so and ask one helpful question. Answer supported off-script topics first; acknowledge unsupported requests without pretending to use live AI.
 
-## Chat controls and supporting states
+## Chat controls and edge states
 
-- Header: search left, Beni avatar centered, menu right. Tapping avatar opens demo settings: connections, notifications, texting destination/style, what Beni knows, delete/reset demo data.
-- History: agent left/user right, centered session timestamps, small Read label after simulated receipt, reactions, and text/photo/file/voice-note/link previews.
-- Composer: plus opens simulated Camera, Photos and Files; Message field; microphone becomes Send when text exists. Recording preview includes cancel, stop, waveform, timer and send, without microphone/camera permissions or uploading personal media.
-- Swipe right opens topic-grouped past conversations; provide a visible history button and searchable local history.
-- STOP pauses simulated texts immediately; HELP gives plain demo instructions; “talk to a person” states no live handoff occurs; “what do you know about me?” shows only current temporary demo entries.
-- Offline messages stay local and show “Not sent. Tap to retry.” Retry cannot duplicate messages. Failed connection offers Retry/Skip. Denied permission continues without it and explains settings.
-- Simulated close/resume retains the same point while this page stays loaded. Actual reload/tab closure clears personal data, preserving the established account-free privacy rule rather than persisting phone numbers or transcripts.
-- Long-press avatar opens a demo panel: jump to a step, connected/skipped paths, good/bad/no finding, error/offline states, simulate close/resume, reset. Provide an accessible menu alternative. Label its findings as sample data.
+- Header: search left, avatar center, menu right. Avatar opens settings for connections, notifications, destination/style, temporary knowledge and reset.
+- Agent/user bubbles, session timestamps, simulated Read status, reactions, photo/file/link/voice previews. Swipe right opens searchable topic history; include a history button.
+- Composer: plus opens simulated Camera/Photos/Files; mic becomes Send with text. Recording preview supports cancel, stop, waveform, timer and send; no device permissions or uploads.
+- STOP pauses simulated texts; HELP provides instructions; “talk to a person” explains there is no live handoff; “what do you know about me?” shows temporary entries.
+- Offline: “Not sent. Tap to retry,” with no duplicate sends. Failed connections offer Retry/Skip. Denied permissions never block completion.
+- Simulated close/resume keeps the current point while the page stays loaded. Actual reload/tab closure clears personal data rather than persisting phone numbers or transcripts.
+- Long-press avatar opens controls for step jumping, connected/skipped paths, good/bad/no findings, errors/offline, close/resume and reset. Include an accessible menu alternative; label fixtures as sample data.
 
-## New flow-specific compositions
+## New compositions and technical details
 
-1. MobileDemoShell: phone-sized browser canvas, safe areas, keyboard-aware actions and push/back transitions.
-2. TravelingBeniAvatar and BubblePlayground: existing avatar/bubbles with transform-only motion and bounded dragging.
-3. PhoneCodeSteps and NameStyleStep: compose existing input, OTP, select and button controls.
-4. TextDestinationSheet: simulated contact and Messages guidance.
-5. DemoConversation: history, composer, reply chips and local conversation state.
-6. DemoConnectionCard, UsefulRevealCard and ApprovalCard: existing card/buttons/sheets with flow-specific behavior.
-7. DemoSettings and DemoControlPanel: existing drawers/dialogs/switches.
-8. Separate conversation script, sample fixtures and pure transition rules.
+Flow-specific compositions, all built from existing tokens/controls:
+1. MobileDemoShell: phone-sized canvas, safe areas, keyboard-aware actions and push/back transitions.
+2. TravelingBeniAvatar/BubblePlayground: existing avatar and bubbles, bounded pointer dragging and transform motion.
+3. PhoneCodeSteps/NameStyleStep: existing inputs, OTP, select and buttons.
+4. TextDestinationSheet: simulated contact/Messages guidance.
+5. DemoConversation: history, composer, chips and local state.
+6. DemoConnectionCard/UsefulRevealCard/ApprovalCard: existing cards, buttons and sheets.
+7. DemoSettings/DemoControlPanel: drawers, dialogs and switches.
+8. Separate editable conversation script, sample fixtures and pure transition rules.
 
-## Technical details and accessibility
+Keep the TanStack demo route and metadata; isolate modules/styles from real onboarding. No backend changes, secrets, integrations, model calls or browser persistence. Use one mounted avatar, bounded transforms rather than a physics dependency, and cancelable timers cleaned up on reset/navigation.
 
-Keep the existing TanStack route and title metadata. Place the new demo modules separately from shared real onboarding; scope styles to the demo. No backend schema, secrets, integrations, AI model calls or browser persistence.
+## Motion and accessibility
 
-Use one continuously mounted avatar across steps. Transform/opacity transitions of about 250–450ms, with tap feedback under 100ms; no animation delays input. Use pointer events and bounded transforms for the opening bubbles, not a physics dependency. Typing delays of 700–1500ms are cancelable/skippable; clean up pending timers on reset/navigation. Long-task status reflects simulated stages and remains stoppable.
+Design at 390×844, verify 360×800, and show a plain centered phone-sized frame in larger previews. Respect safe areas, visible viewport changes and focused-field scrolling; keep actions above the keyboard where supported. Do not promise native browser keyboard/haptic behavior.
 
-Design at 390×844 and verify 360×800; larger previews use a plain centered phone-sized frame. Respect safe-area insets and visible viewport changes; scroll focused fields and keep primary actions above the keyboard where browser APIs support it. Do not promise native keyboard or haptic behavior from a browser.
-
-At least 44px targets, visible focus, accessible field/error labels, live announcements for new messages and full readable history. Every gesture has a button alternative. Reduced motion replaces movement with fades/static tappable bubbles; no error shake when reduced motion is requested. Feature-detect optional haptics; sound off. Verify AA contrast for each used token pairing.
+250–450ms spring-like transitions, tap feedback under 100ms, input never blocked. Typing indicators last 700–1500ms and can be skipped; simulated task statuses stay stoppable. At least 44px targets, visible focus, labels/errors, readable message history and live announcements. All gestures have button alternatives. Reduced motion uses fades/static bubbles and suppresses the wrong-code shake. Feature-detect optional haptics; sound off. Check AA contrast for every used token pair.
 
 ## Build order and review pauses
 
