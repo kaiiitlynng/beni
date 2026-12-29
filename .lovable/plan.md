@@ -72,9 +72,9 @@ Keep the demo route/metadata; isolate styles/modules. No backend changes, model 
 
 ## Motion and accessibility
 
-Design at 390×844, verify 360×800, and show a plain centered phone-sized frame in larger previews. Respect safe areas, visible viewport changes and focused-field scrolling; keep actions above the keyboard where supported. Do not promise native browser keyboard/haptic behavior.
+Design at 390×844; check 360×800 and a plain phone frame on larger previews. Respect safe areas and keyboard viewport changes.
 
-250–450ms spring-like transitions, tap feedback under 100ms, input never blocked. Typing indicators last 700–1500ms and can be skipped; simulated task statuses stay stoppable. At least 44px targets, visible focus, labels/errors, readable message history and live announcements. All gestures have button alternatives. Reduced motion uses fades/static bubbles and suppresses the wrong-code shake. Feature-detect optional haptics; sound off. Check AA contrast for every used token pair.
+250–450ms transitions; taps under 100ms; no blocked input. Skippable 700–1500ms typing. 44px targets, focus, labels, readable history and live announcements. Button alternatives for gestures. Reduced motion: fades/static bubbles, no shake. Optional supported haptics; sound off. Check AA contrast.
 
 ## Build order and review pauses
 
