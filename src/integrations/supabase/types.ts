@@ -23,6 +23,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           connection_key_ciphertext: string
           connector_id: string
@@ -56,6 +57,7 @@ export type Database = {
           user_id: string
           visit_limit: number | null
         }
+        ComputedFields: never
         Insert: {
           category: string
           cost?: string | null
@@ -117,6 +119,7 @@ export type Database = {
           user_confirmed: boolean
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           benefit_id?: string | null
           ends_at?: string | null
@@ -173,6 +176,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           error?: string | null
@@ -205,6 +209,7 @@ export type Database = {
           reply_status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           body: string
           chat_id?: string | null
@@ -239,6 +244,7 @@ export type Database = {
           id: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id: string
@@ -261,6 +267,7 @@ export type Database = {
           id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           body: string
           channel?: string
@@ -308,6 +315,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           deductible?: string | null
@@ -381,6 +389,7 @@ export type Database = {
           sms_consent: boolean
           timezone: string
         }
+        ComputedFields: never
         Insert: {
           availability?: string
           break_end?: string | null
@@ -445,6 +454,7 @@ export type Database = {
           network_verified: boolean
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           booking_url?: string | null
           city?: string | null
@@ -491,6 +501,7 @@ export type Database = {
           title: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           benefit_id?: string | null
           created_at?: string
@@ -544,6 +555,7 @@ export type Database = {
           user_id: string
           visit_date: string
         }
+        ComputedFields: never
         Insert: {
           benefit_id?: string | null
           confirmed?: boolean
