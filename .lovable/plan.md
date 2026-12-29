@@ -32,7 +32,7 @@ Terms links open calm prototype sheets, not invented binding policies. Consent s
 
 ## Conversational setup: one ask, one useful result
 
-All remaining moments live in one chat, not additional onboarding pages. Loop: ask one thing → accept or skip → short confirmation → useful result → next question.
+One chat thereafter: one ask → accept/skip → confirm → useful result → next ask. One or two sentences per bubble, at most three in a row and one emoji per bubble, not every bubble. Never re-ask skipped requests.
 
 | Moment | Content and interaction | Existing reuse |
 |---|---|---|
@@ -68,7 +68,7 @@ New compositions built from existing controls:
 - DemoSettings/DemoControlPanel: drawers/dialogs/switches.
 - Separate editable script, fixtures and pure transition rules.
 
-Keep the TanStack demo route and metadata; isolate modules/styles from real onboarding. No backend changes, secrets, integrations, model calls or browser persistence. Use one mounted avatar, bounded transforms rather than a physics dependency, and cancelable timers cleaned up on reset/navigation.
+Keep the demo route/metadata; isolate styles/modules. No backend changes, model calls or persistence. One mounted avatar, bounded transforms and cleaned-up cancelable timers. Never request passwords, payment details or ID numbers in chat; use simulated secure-form cards.
 
 ## Motion and accessibility
 
@@ -78,12 +78,12 @@ Design at 390×844, verify 360×800, and show a plain centered phone-sized frame
 
 ## Build order and review pauses
 
-1. Open screen and continuous avatar: implement and check drag/tap/static alternatives, then pause for review.
-2. Screens 2–5: implement code states, live name/style and simulated Messages path; check both destinations, then pause.
-3. Chat flow: implement connected/skipped paths through finding, notifications, optional calendar, approval and finish; check both paths, then pause.
-4. Edge states and controls: add history, attachments/voice previews, settings, demo panel, offline/retry/keywords, accessibility and final checks; pause for final review.
+1. Open and persistent avatar; test drag/tap/static alternatives. Pause for review.
+2. Screens 2–5; test code states, style and both destinations. Pause.
+3. Chat through finding, notifications, optional calendar, approval and finish; test connected/skipped paths. Pause.
+4. Edge states, history, attachments/voice previews, settings, demo panel and accessibility; final checks. Pause.
 
-Each approval starts only its phase; do not proceed beyond a requested review pause automatically.
+Approval starts the next phase only; do not bypass review pauses.
 
 ## Verification
 
