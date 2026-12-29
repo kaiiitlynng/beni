@@ -2,21 +2,19 @@
 
 ## Scope
 
-Replace `/onboarding-demo` with a playful, phone-first conversation prototype. This is a mobile-browser experience, not an installable or fully functioning phone app. Do not change the homepage, authenticated onboarding, dashboard, calendar, insurance processing, or live messaging integrations.
+Replace `/onboarding-demo` only with a playful mobile-browser conversation prototype, not an installable app. Leave the homepage, real onboarding, dashboard and integrations untouched.
 
 The current demo shares `SetupFlow`; isolate its replacement to leave real onboarding untouched. Reuse Beni’s `b.` avatar, voice and benefits/calendar/care use cases.
 
-No accounts, real SMS, authentication codes, provider connections, notifications, uploads, bookings, or purchases. Personal entries remain in temporary page state; reset or reload clears them. Use one small “Demo” label, explicit simulated permission sheets, and sample labels on fictional findings rather than repeated disclaimers. Do not describe fictional benefits as the user’s actual coverage.
+Simulate accounts, codes, SMS, connections, permissions and notifications; no real uploads, bookings or purchases. Temporary entries clear on reset/reload. Use one Demo label, simulated permission labels and sample finding labels—not repeated disclaimers or actual coverage claims.
 
-## Existing design system to reuse
+## Existing design system
 
-- Colors: `background/foreground` forest and cream; `primary/primary-foreground` for prominent actions and inverted full-screen compositions; `accent/accent-foreground`, `card/card-foreground`, `secondary/secondary-foreground`, `muted-foreground`, `border`, and `ring` for supporting surfaces and focus. Reuse `message/message-foreground` for conversation bubbles. Check any sent-bubble combination for AA contrast; use another existing pair if needed.
-- Typography: Instrument Serif display and DM Sans body; reuse the existing 38px mobile heading, 48px wordmark scale, 16–17px readable body/input sizes, and existing supporting sizes.
-- Geometry: existing spacing scale, `--radius` and radius variants, pill buttons, `.phone-avatar` circle, and `.bubble` message shapes.
-- Controls: existing `Button`, `Input`, `InputOTP`, `Select`, `Drawer`, `Sheet`, `Dialog`, `Switch`, `Card`, and `ScrollArea`. Compose or locally restyle them; do not globally change shared controls.
-- Content: Beni’s existing dental, vision, preventive care, benefits review, and finding-time examples. Keep the existing lowercase wordmark and conversational tone.
+Reuse forest/cream `background/foreground`, `primary/primary-foreground` for bold inverted screens, `accent/accent-foreground`, `card/card-foreground`, `secondary/secondary-foreground`, `muted-foreground`, `border`, `ring` and `message/message-foreground`. Check sent-bubble contrast and choose another existing pair if needed.
 
-No new colors, fonts, tokens, avatar art, decorative gradients, marketing sections, website navigation, or footer.
+Reuse Instrument Serif and DM Sans, existing 38px headings/48px wordmark scale, 16–17px inputs/body, spacing scale, radius variants, pill buttons, `.phone-avatar` and `.bubble`. Controls: Button, Input, InputOTP, Select, Drawer, Sheet, Dialog, Switch, Card and ScrollArea. Restyle only within this flow.
+
+Keep Beni’s dental, vision, preventive-care, benefits-review and finding-time content. No new tokens, fonts, colors, avatar art, gradients, website navigation or footer.
 
 ## Five screens before chat
 
@@ -36,15 +34,15 @@ Terms links open calm prototype sheets, not invented binding policies. Consent s
 
 All remaining moments live in one chat, not additional onboarding pages. Loop: ask one thing → accept or skip → short confirmation → useful result → next question.
 
-| Moment | Conversation and behavior | Playful interaction | Reuse |
-|---|---|---|---|
-| First run | Selected opening bubble becomes the user’s first text and gets a direct response. Otherwise greet by name and offer benefits, finding time, or care chips. Always allow typing. | Reply chips arrive sequentially and become sent bubbles when tapped; avatar settles in the header. | `.bubble`, avatar, Button, Input, message and primary pairs. |
-| First connection | Offer a sample insurance document connection to explain benefits. Connect/Not now; calm sheet explains reads, limits and disconnecting; individually toggle simulated permissions. | Two existing emoji/service marks snap together after simulated success, outside the permission sheet. | Card, Drawer, Switch, Button, accent pair. |
-| First useful moment | Connected path reveals a fictional, page-referenced benefit, for example “2 preventive dental visits per year” from a sample plan. Skipped path asks one care question or offers a sample file, then gives useful next-step guidance without coverage claims. | Flip-to-reveal card with equivalent “Show me” button; key fact in existing large type. No celebration for unclear/not-covered outcomes. | Card, Button, display type, primary and message pairs. |
-| Notifications | Only after the finding: ask whether to receive updates about that finding. Yes opens a clearly simulated system-style prompt; No moves on. | Quiet confirmation, not celebratory permission motion. | Dialog, Button, Switch, background/foreground. |
-| Optional second connection | Offer sample Google Calendar only when finding a time is relevant. Read-only sample busy times yield available windows; skip remains valid. Never access Julie’s linked calendar. | Brief joined-mark success, followed immediately by a useful sample time window. | Connection card, Drawer, existing accent pair. |
-| First approval | Prepare a tentative calendar hold or reminder, with plain summary of action, cost if any, and changes. Approve/Change something/Not now. Confirm only after approval. | Deliberately calm card; no playful binding-action animation. All changes are local simulations, never provider bookings. | Card, Button, Dialog, existing text/border tokens. |
-| Finish | “You’re set” card with first name and texting style only; closing text explains what the demo is watching. Share preview excludes phone, account, policy, prices and health details. | Card settles into the conversation; sharing stays a local preview unless the user explicitly invokes device sharing later. | Card, Button, avatar, display/body type and primary pair. |
+| Moment | Content and interaction | Existing reuse |
+|---|---|---|
+| First run | Send the chosen opening bubble and answer it directly; otherwise greet by name with benefits/time/care chips. Chips spring in and become sent bubbles; avatar settles in header. Typing always works. | Avatar, bubbles, Button, Input, message/primary pairs. |
+| First connection | Sample insurance connection: Connect/Not now, calm reads/limits/disconnect sheet, individually toggled simulated permissions. Joined emoji marks snap together after success, not inside permissions. | Card, Drawer, Switch, accent pair. |
+| Useful moment | Flip card plus “Show me.” Large fictional page-referenced benefit, e.g. “2 preventive dental visits per year.” Skipped path uses a sample file or one care question to give guidance, never actual coverage claims. Unclear/not-covered news stays calm. | Card, Button, display type, primary/message pairs. |
+| Notifications | After the finding, ask about updates. Yes opens a clearly simulated system-style prompt; No continues. Quiet confirmation. | Dialog, Button, Switch. |
+| Optional second connection | Offer sample Google Calendar only when finding time helps. Show sample availability after connection; skip works. Never read Julie’s calendar. Joined marks animate briefly. | Connection card, Drawer, accent pair. |
+| Approval | Prepare a tentative hold/reminder. Plain summary of action, cost if any and changes; Approve/Change something/Not now. Confirm only after approval. No playful binding-action motion or real provider booking. | Card, Button, Dialog, border/text tokens. |
+| Finish | Small “You’re set” card with first name/style only; closing text explains demo watching. Card settles in chat. Local share preview excludes contact, account, health, policy and price details; no external sharing. | Card, avatar, Button, primary pair. |
 
 Keep sample data separate from live data. No finding: say so and ask one helpful question. Answer supported off-script topics first; acknowledge unsupported requests without pretending to use live AI.
 
