@@ -1,7 +1,8 @@
 # beni foundation
  
 # Mobile onboarding walkthrough
-- [x] Turn the walkthrough into the real account setup: real mobile number, consent, first text from Messages; disclaimers removed
+- [x] Keep real account setup separate from the public, temporary-state onboarding demo
+- [x] Verify realistic demo phone entry, document selection, Messages preview and restart without accounts or external actions
 - [x] Flatten decorative containers and replace vague copy with literal instructions and emoji cues
 - [x] Apply iPhone-friendly safe areas, text sizes and thumb-friendly controls; verify the walkthrough
 - [x] Create a playful no-save demo with short guided steps and iPhone Messages instructions

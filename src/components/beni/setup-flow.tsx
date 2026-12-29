@@ -36,9 +36,9 @@ function contactCard(number: string) {
 }
 
 /** Account setup. Every step saves through onSave; texts are allowed only by the unchecked-by-default consent box. */
-export function SetupFlow({ initial, complete, beniNumber, hasPlan, textReceived, upload, onSave, onDone, onClose }: {
+export function SetupFlow({ initial, complete, beniNumber, hasPlan, textReceived, upload, onSave, onDone, onClose, demo = false }: {
   initial: SetupInitial; complete: boolean; beniNumber: string | null; hasPlan: boolean; textReceived: boolean;
-  upload: ReactNode; onSave: (patch: SetupPatch) => Promise<string | null>; onDone: () => void; onClose: () => void;
+  upload: ReactNode; onSave: (patch: SetupPatch) => Promise<string | null>; onDone: () => void; onClose: () => void; demo?: boolean;
 }) {
   const [step, setStep] = useState(complete ? 5 : 0);
   const [name, setName] = useState(initial.first_name);
@@ -49,6 +49,7 @@ export function SetupFlow({ initial, complete, beniNumber, hasPlan, textReceived
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [copied, setCopied] = useState(false);
+  const [preview, setPreview] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const mounted = useRef(false);
   useEffect(() => {
@@ -61,7 +62,7 @@ export function SetupFlow({ initial, complete, beniNumber, hasPlan, textReceived
   const go = (to: number) => { setError(''); setStep(to); };
   async function save(patch: SetupPatch, then?: () => void) {
     setBusy(true); setError('');
-    const failure = await onSave(patch);
+    const failure = demo ? null : await onSave(patch);
     setBusy(false);
     if (failure) { setError(failure); return false; }
     then?.();
@@ -85,22 +86,22 @@ export function SetupFlow({ initial, complete, beniNumber, hasPlan, textReceived
   return <main className="setup-page">
     <header className="setup-header">
       <span className="wordmark">beni.</span>
-      <span className="setup-label">Account setup</span>
+      <span className="setup-label">{demo ? 'Setup demo' : 'Account setup'}</span>
       <Button variant="ghost" className="min-h-11" aria-label="Close account setup" onClick={onClose}>Close</Button>
     </header>
     <section className="setup-walkthrough" aria-label="Account setup">
       {step > 0 && step < 5 && <><p className="setup-kicker">Step {step} of 4</p><ol className="setup-progress" aria-label="Setup progress">{steps.map((label, i) => <li key={label} aria-current={step === i + 1 ? 'step' : undefined}><span>{step > i + 1 ? '✓' : i + 1}</span> {label}</li>)}</ol></>}
       <div className="setup-content" key={step}>
         <span className="setup-emoji" aria-hidden="true">{['👋', '✍️', '📄', '🌱', '💬', '🙌'][step]}</span>
-        <h1 ref={heading} tabIndex={-1} className="setup-title">{titles[step]}</h1>
-        <p className="setup-description">{descriptions[step]}</p>
+        <h1 ref={heading} tabIndex={-1} className="setup-title">{demo && step === 5 ? 'Walkthrough complete' : titles[step]}</h1>
+        <p className="setup-description">{demo && step === 0 ? 'Walk through four steps, from your mobile number to your first conversation in Messages.' : demo && step === 2 ? 'Choose a PDF from Files to try the document-selection step.' : demo && step === 5 ? 'Here are the choices you tried. Restart to walk through setup again.' : descriptions[step]}</p>
         {step === 0 && <ol className="setup-roadmap">
           {[['✍️', 'Your name and mobile number', 'So Beni knows which texts are yours.'], ['📄', 'Your insurance PDF', 'Optional now. You can add it later.'], ['🌱', 'Care interests', 'Topics such as dental or vision.'], ['💬', 'Your first text to Beni', 'Sent from Messages on your iPhone.']].map(([emoji, title, detail], i) => <li key={title}><span aria-hidden="true">{emoji}</span><div><strong>{i + 1}. {title}</strong><p>{detail}</p></div></li>)}
         </ol>}
         {step === 1 && <form id="setup-details" noValidate onSubmit={saveDetails} className="space-y-5 mt-7">
           <label className="field">First name<Input autoComplete="given-name" autoCapitalize="words" enterKeyHint="next" required maxLength={60} value={name} onChange={e => setName(e.target.value)} /></label>
           <label className="field">Mobile number<Input type="tel" inputMode="tel" autoComplete="tel" enterKeyHint="next" placeholder="(415) 555-0100" required maxLength={24} aria-describedby="setup-phone-help" aria-invalid={error === INVALID_PHONE} value={phone} onChange={e => { setPhone(e.target.value); setError(''); }} /></label>
-          <p id="setup-phone-help" className="setup-small-note">Entering your number does not sign you up for texts. You choose that in step 4.</p>
+          <p id="setup-phone-help" className="setup-small-note">{demo ? 'Use the number on your iPhone to try how setup checks and formats it.' : 'Entering your number does not sign you up for texts. You choose that in step 4.'}</p>
           <label className="field">City (optional)<Input autoComplete="address-level2" enterKeyHint="done" placeholder="e.g. Berkeley" maxLength={100} value={city} onChange={e => setCity(e.target.value)} /></label>
         </form>}
         {step === 2 && <div className="mt-7">{upload}<p className="setup-tip">On iPhone, save the PDF to Files first, then tap <strong>browse files</strong> and choose it.</p></div>}
@@ -110,22 +111,27 @@ export function SetupFlow({ initial, complete, beniNumber, hasPlan, textReceived
         </>}
         {step === 4 && <ol className="setup-ios">
           <li><span>1.</span><div>
-            <label className="setup-consent"><input type="checkbox" checked={consent} disabled={busy} onChange={e => void changeConsent(e.target.checked)} /><span>Beni can text me at {displayPhone(phone)}<small>Replies to your questions, plus reminders about your benefits and appointments. Message frequency varies. Message and data rates may apply. Reply STOP to stop or HELP for help. You can use Beni without texts.</small></span></label>
+            <label className="setup-consent"><input type="checkbox" checked={consent} disabled={busy} onChange={e => void changeConsent(e.target.checked)} /><span>{demo ? 'Try allowing texts at ' : 'Beni can text me at '}{displayPhone(phone)}<small>Replies to your questions, plus reminders about your benefits and appointments. Message frequency varies. Message and data rates may apply. Reply STOP to stop or HELP for help. You can use Beni without texts.</small></span></label>
           </div></li>
           <li><span>2.</span><div><strong>Send Beni your first text</strong>
-            {textLink && beniE164 ? <>
+            {demo ? <>
+              <p>In real setup, Open Messages prepares “{FIRST_TEXT}” for Beni. You tap the send arrow yourself; replies stay in that conversation.</p>
+              <Button type="button" disabled={!consent} className="w-full mt-4 min-h-12" onClick={() => setPreview(true)}>💬 Preview Messages</Button>
+              {!consent && <p>Try the checkbox above to continue.</p>}
+              {preview && <div className="mt-5 space-y-3" aria-label="Messages preview"><p className="setup-small-note">Example conversation</p><p className="bubble bubble-sent">{FIRST_TEXT}</p><p className="bubble">Hi {name.trim() || 'there'}! What would you like help with?</p></div>}
+            </> : textLink && beniE164 ? <>
               <p>Messages opens with “{FIRST_TEXT}” already typed. Tap the send arrow. Beni replies in the same conversation.</p>
               {consent ? <Button asChild className="w-full mt-4 min-h-12"><a href={textLink} aria-label={`Open Messages to text Beni at ${displayPhone(beniE164)}`}><span aria-hidden="true">💬</span>Open Messages</a></Button> : <Button type="button" disabled className="w-full mt-4 min-h-12"><span aria-hidden="true">💬</span>Open Messages</Button>}
               {!consent && <p>Check the box in step 1 first.</p>}
               <p>Not on your iPhone right now? Text “{FIRST_TEXT}” to {displayPhone(beniE164)}. <button type="button" className="setup-inline-button" onClick={() => void copyNumber()}>{copied ? 'Copied' : 'Copy number'}</button></p>
             </> : <p>Beni’s number isn’t available right now. You can text Beni later from your dashboard.</p>}
           </div></li>
-          {beniE164 && <li><span>3.</span><div><strong>Keep the conversation easy to find</strong>
-            <p><a className="setup-inline-button" href={contactCard(beniE164)} download="beni.vcf">Add beni to Contacts</a> so texts show the name instead of a number. In Messages, touch and hold the conversation and tap Pin.</p>
+          {(demo || beniE164) && <li><span>3.</span><div><strong>Keep the conversation easy to find</strong>
+            <p>{demo ? "Add Beni’s number to Contacts" : <a className="setup-inline-button" href={contactCard(beniE164!)} download="beni.vcf">Add beni to Contacts</a>} so texts show the name instead of a number. In Messages, touch and hold the conversation and tap Pin.</p>
           </div></li>}
         </ol>}
-        {step === 4 && <p role="status" className="setup-status">{textReceived ? '✅ Beni received your text. Look for the reply in Messages.' : consent && textLink ? '⏳ Waiting for your first text. This updates when it arrives.' : ''}</p>}
-        {step === 5 && <dl className="setup-summary"><div><dt>Name</dt><dd>{name.trim() || 'Not entered'}</dd></div><div><dt>Mobile</dt><dd>{displayPhone(phone) || 'Not entered'}</dd></div><div><dt>City</dt><dd>{city.trim() || 'Not entered'}</dd></div><div><dt>Insurance</dt><dd>{hasPlan ? 'PDF uploaded' : 'Not added yet'}</dd></div><div><dt>Care interests</dt><dd>{selected.length ? selected.join(', ') : 'None selected'}</dd></div><div><dt>Texts</dt><dd>{consent ? (textReceived ? 'Allowed · first text received' : 'Allowed') : 'Not allowed'}</dd></div></dl>}
+        {step === 4 && !demo && <p role="status" className="setup-status">{textReceived ? '✅ Beni received your text. Look for the reply in Messages.' : consent && textLink ? '⏳ Waiting for your first text. This updates when it arrives.' : ''}</p>}
+        {step === 5 && <dl className="setup-summary"><div><dt>Name</dt><dd>{name.trim() || 'Not entered'}</dd></div><div><dt>Mobile</dt><dd>{displayPhone(phone) || 'Not entered'}</dd></div><div><dt>City</dt><dd>{city.trim() || 'Not entered'}</dd></div><div><dt>Insurance</dt><dd>{hasPlan ? (demo ? 'PDF selected' : 'PDF uploaded') : 'Not added yet'}</dd></div><div><dt>Care interests</dt><dd>{selected.length ? selected.join(', ') : 'None selected'}</dd></div><div><dt>Texts</dt><dd>{demo ? (preview ? 'Messages previewed' : 'Not previewed') : consent ? (textReceived ? 'Allowed · first text received' : 'Allowed') : 'Not allowed'}</dd></div></dl>}
         {error && <p role="alert" className="setup-error">{error}</p>}
       </div>
       <div className="setup-actions">
@@ -133,8 +139,8 @@ export function SetupFlow({ initial, complete, beniNumber, hasPlan, textReceived
         {step === 1 && <Button size="lg" className="w-full" type="submit" form="setup-details" disabled={busy || !name.trim() || !phone.trim()}>{busy ? 'Saving…' : 'Continue'}</Button>}
         {step === 2 && <Button size="lg" className="w-full" onClick={() => go(3)}>{hasPlan ? 'Continue' : 'Skip for now'}</Button>}
         {step === 3 && <Button size="lg" className="w-full" disabled={busy} onClick={() => void save({ interests: selected }, () => go(4))}>{busy ? 'Saving…' : 'Continue'}</Button>}
-        {step === 4 && <Button size="lg" className="w-full" disabled={busy} onClick={() => void save({ onboarding_complete: true }, () => go(5))}>{busy ? 'Saving…' : 'Finish setup'}</Button>}
-        {step === 5 && <Button size="lg" className="w-full" onClick={onDone}>Go to my benefits</Button>}
+        {step === 4 && <Button size="lg" className="w-full" disabled={busy} onClick={() => void save({ onboarding_complete: true }, () => go(5))}>{busy ? 'Saving…' : demo ? 'Finish walkthrough' : 'Finish setup'}</Button>}
+        {step === 5 && <Button size="lg" className="w-full" onClick={onDone}>{demo ? 'Restart demo' : 'Go to my benefits'}</Button>}
         {step === 0 ? null : step === 5 ? <button type="button" className="setup-text-button" onClick={() => go(1)}>Edit my answers</button> : <button type="button" className="setup-text-button" onClick={() => go(step - 1)}>Back</button>}
       </div>
     </section>

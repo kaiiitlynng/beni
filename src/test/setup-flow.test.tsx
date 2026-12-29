@@ -76,3 +76,22 @@ describe('phone and Messages formatting', () => {
   it('shows US numbers in the familiar form', () => expect(displayPhone('+14155550100')).toBe('(415) 555-0100'));
   it('prefills the first text in a link iPhone accepts', () => expect(smsHref('+1 (415) 555-0100', 'hi beni')).toBe('sms:+14155550100?&body=hi%20beni'));
 });
+
+describe('demo isolation', () => {
+  it('accepts realistic details and previews Messages without saving or external links', async () => {
+    const { onSave, onDone } = setup({ demo: true });
+    await toMessages();
+    expect(screen.getByRole('checkbox')).not.toBeChecked();
+    expect(screen.getByRole('button', { name: /Preview Messages/ })).toBeDisabled();
+    fireEvent.click(screen.getByRole('checkbox'));
+    await waitFor(() => expect(screen.getByRole('checkbox')).toBeChecked());
+    fireEvent.click(screen.getByRole('button', { name: /Preview Messages/ }));
+    expect(screen.getByText('hi beni')).toBeVisible();
+    expect(document.querySelector('a[href^="sms:"], a[download]')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Finish walkthrough' }));
+    expect(await screen.findByText('(408) 555-1234')).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Restart demo' }));
+    expect(onDone).toHaveBeenCalledOnce();
+    expect(onSave).not.toHaveBeenCalled();
+  });
+});
