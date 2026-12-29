@@ -16,7 +16,8 @@ it('formats real number entry and requires a complete number', () => {
   render(<MobileDemoSetup onExit={vi.fn()} />);
   fireEvent.change(screen.getByLabelText('Mobile number'), { target: { value: '41555' } });
   fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
-  expect(screen.getByRole('alert')).toHaveTextContent('Enter a complete mobile number');
+  expect(screen.getByRole('alert')).toHaveTextContent('Enter a complete 10-digit US mobile number');
+  expect(screen.queryByRole('combobox')).toBeNull();
 });
 it('uses only fixed simulated verification codes, with failure and expiry states', () => {
   expect(demoCodeResult('123456')).toBe('verified');

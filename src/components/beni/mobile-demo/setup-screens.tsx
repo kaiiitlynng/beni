@@ -2,9 +2,8 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { InputOTP, InputOTPGroup, InputOTPSlot } from '@/components/ui/input-otp';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
-import { demoCodeResult, demoCountries, formatDemoPhone, phoneDigits, validDemoPhone, type DemoCountry, type DemoStyle } from './setup-rules';
+import { demoCodeResult, formatDemoPhone, phoneDigits, validDemoPhone, type DemoCountry, type DemoStyle } from './setup-rules';
 
 type Step = 'phone' | 'code' | 'name' | 'destination' | 'complete';
 type PreviewSheet = 'Terms' | 'SMS Terms' | 'Privacy' | 'Messages' | null;
@@ -17,7 +16,8 @@ const styles: { label: DemoStyle; emoji: string; example: string }[] = [
 /** All actions stay in React state. No auth, storage, provider calls or external messaging. */
 export function MobileDemoSetup({ returning = false, onExit }: { returning?: boolean; onExit: () => void }) {
   const [step, setStep] = useState<Step>('phone');
-  const [country, setCountry] = useState<DemoCountry>('US');
+  /** US numbers only; +1 is implied. */
+  const country: DemoCountry = 'US';
   const [digits, setDigits] = useState('');
   const [code, setCode] = useState('');
   const [resendSeconds, setResendSeconds] = useState(0);
@@ -48,7 +48,7 @@ export function MobileDemoSetup({ returning = false, onExit }: { returning?: boo
   }
   function submitPhone(event: FormEvent) {
     event.preventDefault();
-    if (!validDemoPhone(digits, country)) { setError('Enter a complete mobile number for your selected country.'); return; }
+    if (!validDemoPhone(digits, country)) { setError('Enter a complete 10-digit US mobile number.'); return; }
     setCode(''); setResendSeconds(30); go('code');
   }
   function submitCode(event: FormEvent) {
@@ -72,13 +72,8 @@ export function MobileDemoSetup({ returning = false, onExit }: { returning?: boo
       {step === 'phone' && <form onSubmit={submitPhone} className="beni-setup-form" noValidate>
         <div className="beni-setup-cue" aria-hidden="true">☎️</div>
         <h1 ref={heading} tabIndex={-1}>{returning ? 'Welcome back.' : 'Your number, please.'}</h1>
-        <label className="beni-setup-field">Country
-          <Select value={country} onValueChange={value => {
-            if (value in demoCountries) { setCountry(value as DemoCountry); setDigits(''); setFirstText(false); setContactAdded(false); setError(''); }
-          }}><SelectTrigger aria-label="Country"><SelectValue /></SelectTrigger><SelectContent>{Object.entries(demoCountries).map(([key, value]) => <SelectItem key={key} value={key}>{value.label}</SelectItem>)}</SelectContent></Select>
-        </label>
         <label className="beni-setup-field" htmlFor="demo-phone">Mobile number
-          <Input id="demo-phone" type="tel" inputMode="tel" autoComplete="off" placeholder={country === 'US' || country === 'CA' ? '(415) 555-0123' : 'Your mobile number'} value={formatDemoPhone(digits, country)} aria-invalid={Boolean(error)} aria-describedby={error ? 'demo-setup-error' : undefined} onChange={event => { setDigits(phoneDigits(event.target.value, country)); setFirstText(false); setContactAdded(false); setError(''); }} />
+          <Input id="demo-phone" type="tel" inputMode="tel" autoComplete="off" placeholder="(415) 555-0123" value={formatDemoPhone(digits, country)} aria-invalid={Boolean(error)} aria-describedby={error ? 'demo-setup-error' : undefined} onChange={event => { setDigits(phoneDigits(event.target.value, country)); setFirstText(false); setContactAdded(false); setError(''); }} />
         </label>
         <p className="beni-setup-legal">Preview the <Button type="button" variant="link" onClick={() => setSheet('Terms')}>Terms</Button>, <Button type="button" variant="link" onClick={() => setSheet('SMS Terms')}>SMS Terms</Button> and <Button type="button" variant="link" onClick={() => setSheet('Privacy')}>Privacy</Button> information.</p>
         {error && <p id="demo-setup-error" role="alert" className="beni-setup-error">{error}</p>}
