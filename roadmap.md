@@ -1,4 +1,10 @@
 # beni foundation
+
+# Conversational mobile demo (staged review)
+- [x] Stage 1: Opening screen, continuous avatar, tappable/draggable bubbles and mobile checks
+- [ ] Stage 2: Phone, code, name/style and destination screens — waits for Stage 1 review
+- [ ] Stage 3: Conversational useful-moment flow — waits for Stage 2 review
+- [ ] Stage 4: Edge states, chat controls and final accessibility — waits for Stage 3 review
  
 # Mobile onboarding walkthrough
 - [x] Keep real account setup separate from the public, temporary-state onboarding demo
