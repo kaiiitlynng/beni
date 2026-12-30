@@ -16,7 +16,7 @@ export type DemoThread = {
 };
 
 export const samplePlan = 'Sample plan';
-export const firstText = 'hi beni';
+export const firstText = 'Hey Beni!';
 export const newThread: DemoThread = { ask: 'first-text', messages: [], plan: null, slot: null, held: false, style: null, paused: false };
 
 const replies: Record<ThreadAsk, readonly string[]> = {
@@ -49,7 +49,7 @@ function proposal(slot: string): string {
   return `How about a one-hour dental hold on ${slot}? It only blocks your calendar. It doesn’t book a dentist.`;
 }
 
-/** Adds a chosen care plan by name. Works at the plan step or later, and keeps any other open question. */
+/** Adds a chosen insurance PDF by name. Works at the plan step or later, and keeps any other open question. */
 export function sendPlan(thread: DemoThread, fileName: string): DemoThread {
   if (thread.paused || thread.ask === 'first-text') return thread;
   const lines = ['Got it, thanks! This demo doesn’t open your file, so I’ll answer from a sample plan.'];
@@ -86,22 +86,24 @@ export function sendText(thread: DemoThread, raw: string, name: string): DemoThr
   const answer = parseConfirmation(text);
   switch (thread.ask) {
     case 'first-text':
-      return reply({ ask: 'plan' },
+      return reply({ ask: thread.plan ? 'topic' : 'plan' },
         `Hey, ${name}! I’m Beni, an AI assistant for your health benefits.`,
         { from: 'beni', text: 'Save my card so you know it’s me.', card: 'contact' },
-        'Now, can you send me your care plan? The PDF from your insurer works best.');
+        ...(thread.plan
+          ? [thread.plan === samplePlan ? 'I’ve got the sample plan ready.' : 'I’ve got your plan. This demo doesn’t open the file, so I’ll answer from a sample one.', askTopic]
+          : ['Now, can you send me your health insurance PDF?']));
     case 'topic':
       if (/dental|benefit|cover|plan|teeth/.test(lower)) {
         return thread.plan
           ? reply({ ask: 'offer-time' }, finding, askTimeForOne)
-          : reply({ ask: 'offer-time' }, 'I won’t guess at your coverage without your care plan. Tap + to send it, or we can find time for a visit now.');
+          : reply({ ask: 'offer-time' }, 'I won’t guess at your coverage without your plan. Tap + to send it, or we can find time for a visit now.');
       }
       if (/time|calendar|care|visit|appointment/.test(lower)) return reply({ ask: 'when' }, askWhen);
       break;
     case 'plan':
       if (answer === 'no' || lower === 'not now') return reply({ ask: 'topic' }, 'No problem. You can send it later with the + button.', askTopic);
       if (/sample/.test(lower)) return reply({ ask: 'topic', plan: samplePlan }, 'Okay, I’ll use a sample plan.', askTopic);
-      if (answer === 'yes' || /upload|send|pdf/.test(lower)) return reply({}, 'Great. Tap Upload care plan and choose the PDF.');
+      if (answer === 'yes' || /upload|send|pdf/.test(lower)) return reply({}, 'Great. Tap Upload insurance PDF and choose the file.');
       break;
     case 'offer-time':
       if (answer === 'no' || lower === 'not now') return reply({ ask: 'style' }, `Okay, we’ll leave it there. ${askStyle}`);
@@ -125,5 +127,5 @@ export function sendText(thread: DemoThread, raw: string, name: string): DemoThr
     case 'done':
       return reply({}, 'That’s the end of this demo thread.');
   }
-  return reply({}, 'This demo follows a script. Try one of the replies below.');
+  return reply({}, 'This demo follows a script. Try one of the suggested replies.');
 }

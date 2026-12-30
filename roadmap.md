@@ -9,9 +9,17 @@
 - [x] Stage 1: Opening screen, visual avatar and static bubbles; only two entry actions, no metadata
 - [x] Stage 2: Phone, code, name/style and destination screens; temporary state and simulated Messages
 - [x] Text-first onboarding (from Instinct research): phone, code and name on the web; user sends the first text; contact card, care plan upload (file name only, never read), first task, hold approval and reply style happen in the thread
+- [x] Screens restructured from the Instinct screenshots: sign in, code, basics, insurance PDF review and connect, channel, then an Apple-style iMessage or SMS thread
 - [ ] Stage 3: Rest of the conversational flow (connections, notifications, richer cards) — waits for review of the text-first thread
 - [ ] Stage 4: Edge states, chat controls and final accessibility — waits for Stage 3 review
  
+# Insurance upload audit (real app, Dec 2026; found by code review, not fixed)
+- [ ] Onboarding never asks to confirm an uploaded plan, so the text agent finds no active plan and reports "no plan uploaded yet"
+- [ ] Onboarding treats any plan row as "PDF uploaded", including failed or still-processing files
+- [ ] A plan left on "processing" after an interrupted read cannot be retried
+- [ ] Changing plans closes the uploader when reading fails, so the error shows only in the documents list
+- [ ] File check covers only the .pdf name ending and 20 MB limit; empty or renamed files fail late
+
 # Mobile onboarding walkthrough
 - [x] Keep real account setup separate from the public, temporary-state onboarding demo
 - [x] Verify realistic demo phone entry, document selection, Messages preview and restart without accounts or external actions
