@@ -113,14 +113,11 @@ export function MobileDemoSetup({ returning = false, onExit }: { returning?: boo
         <div className="beni-setup-content">
         <div className="beni-setup-cue" aria-hidden="true">📬</div>
         <h1 ref={heading} tabIndex={-1}>Beni texts you first.</h1>
-        <div className="beni-setup-conversation" aria-label="Beni’s first message">
-          <p className="beni-setup-recipient">{demoBeniNumber}</p>
-          <div className="bubble">Hey, {displayName}! It’s Beni. Save this number, then reply “hi beni” when you’re ready.</div>
-        </div>
+        <p className="beni-setup-guidance">Check Apple Messages — you should have received a text from Beni at <strong className="whitespace-nowrap">{demoBeniNumber}</strong>.</p>
         <ol className="beni-setup-sms-steps">
-          <li><span aria-hidden="true">👋</span><div><strong>Add Beni to Contacts.</strong><p>Open the number at the top of Beni’s message and save it as Beni.</p></div></li>
-          <li><span aria-hidden="true">💬</span><div><strong>Reply to Beni.</strong><p>In the same conversation, send <strong>hi beni</strong>.</p></div></li>
-          <li><span aria-hidden="true">📌</span><div><strong>Keep Beni close.</strong><p>On iPhone, touch and hold the conversation, then choose Pin.</p></div></li>
+          <li><span aria-hidden="true">👤</span><div><strong>Create New Contact.</strong><p>Tap the number at the top of the thread, tap <strong>Info</strong>, then <strong>Create New Contact</strong> and save as Beni.</p></div></li>
+          <li><span aria-hidden="true">💬</span><div><strong>Reply in the thread.</strong><p>Send <strong>hi beni</strong> in that same Messages thread to start chatting.</p></div></li>
+          <li><span aria-hidden="true">📌</span><div><strong>Pin in Messages.</strong><p>In your Messages list, swipe right or touch and hold Beni’s thread, then tap <strong>Pin</strong>.</p></div></li>
         </ol>
         {firstText && <p role="status">First-text preview complete ✓</p>}
         </div>
@@ -142,7 +139,7 @@ export function MobileDemoSetup({ returning = false, onExit }: { returning?: boo
       {sheet === 'Messages' ? <div className="beni-setup-sheet-body">
         <div className="beni-setup-conversation" aria-label="Messages preview"><p className="beni-setup-recipient">{contactAdded ? `beni 🌱 · ${demoBeniNumber}` : demoBeniNumber}</p><div className="bubble">Hey, {displayName}! It’s Beni. Save this number, then reply “hi beni” when you’re ready.</div>{firstText && <><div className="bubble-user">hi beni</div><div className="bubble">We can start by looking at a sample benefits plan.</div></>}</div>
         <Button variant="outline" onClick={() => setContactAdded(true)} disabled={contactAdded}>{contactAdded ? 'Beni added in preview ✓' : 'Preview adding Beni to Contacts'}</Button>
-        <p className="beni-setup-note">On iPhone, touch and hold Beni’s conversation in Messages, then choose Pin.</p>
+        <p className="beni-setup-note">In Apple Messages, swipe right or touch and hold Beni’s thread, then tap Pin.</p>
         <Button size="lg" onClick={() => { if (!firstText) setFirstText(true); else { setSheet(null); go('complete'); } }}>{firstText ? 'Finish setup preview' : 'Preview sending “hi beni”'}</Button>
       </div> : <div className="beni-setup-sheet-body"><p>{sheet === 'Terms' ? 'This walkthrough lets you try setup with temporary entries. Restarting or reloading clears your choices. It does not create an account or connect a service.' : sheet === 'SMS Terms' ? 'Text consent is optional in this preview. In a real text service, frequency varies, message and data rates may apply, STOP ends texts and HELP requests help. This demo sends no messages.' : 'Names, numbers and preferences entered here stay in temporary page state. They are not submitted to Beni or saved by this walkthrough.'}</p><Button onClick={() => setSheet(null)}>Got it</Button></div>}
     </SheetContent></Sheet>

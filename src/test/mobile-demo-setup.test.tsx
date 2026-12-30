@@ -56,6 +56,11 @@ it('guides SMS setup without choosing a channel and keeps messaging simulated', 
   enterNameStep();
   fireEvent.change(screen.getByLabelText('First name'), { target: { value: 'Kaitlyn' } });
   fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+  expect(screen.getByText(/should have received a text from Beni/i)).toHaveTextContent('+1 (415) 555-0100');
+  const steps = screen.getAllByRole('listitem');
+  expect(steps[0]).toHaveTextContent('Tap the number at the top of the thread, tap Info, then Create New Contact and save as Beni.');
+  expect(steps[1]).toHaveTextContent('Send hi beni in that same Messages thread to start chatting.');
+  expect(steps[2]).toHaveTextContent('In your Messages list, swipe right or touch and hold Beni’s thread, then tap Pin.');
   fireEvent.click(screen.getByRole('button', { name: 'Preview Messages' }));
   expect(screen.getByLabelText('Messages preview')).toHaveTextContent('+1 (415) 555-0100');
   expect(screen.getByLabelText('Messages preview')).toHaveTextContent('Hey, Kaitlyn! It’s Beni.');
