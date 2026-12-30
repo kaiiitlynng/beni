@@ -69,15 +69,15 @@ export function MobileDemoSetup({ returning = false, onExit }: { returning?: boo
   return <main className="beni-setup-screen">
     <header className="beni-setup-header"><Button variant="ghost" onClick={back}>← Back</Button></header>
     <div className="beni-setup-body" key={step}>
-      {step === 'phone' && <form onSubmit={submitPhone} className="beni-setup-form" noValidate>
+      {step === 'phone' && <form onSubmit={submitPhone} className="beni-setup-form beni-setup-phone-form" noValidate>
         <div className="beni-setup-cue" aria-hidden="true">☎️</div>
         <h1 ref={heading} tabIndex={-1}>{returning ? 'Welcome back.' : 'Your number, please.'}</h1>
         <label className="beni-setup-field" htmlFor="demo-phone">Mobile number
           <Input id="demo-phone" type="tel" inputMode="tel" autoComplete="off" placeholder="(415) 555-0123" value={formatDemoPhone(digits, country)} aria-invalid={Boolean(error)} aria-describedby={error ? 'demo-setup-error' : undefined} onChange={event => { setDigits(phoneDigits(event.target.value, country)); setFirstText(false); setContactAdded(false); setError(''); }} />
         </label>
-        <p className="beni-setup-legal">Preview the <Button type="button" variant="link" onClick={() => setSheet('Terms')}>Terms</Button>, <Button type="button" variant="link" onClick={() => setSheet('SMS Terms')}>SMS Terms</Button> and <Button type="button" variant="link" onClick={() => setSheet('Privacy')}>Privacy</Button> information.</p>
         {error && <p id="demo-setup-error" role="alert" className="beni-setup-error">{error}</p>}
         <div className="beni-setup-footer"><Button type="submit" size="lg">Continue</Button></div>
+        <p className="beni-setup-legal">Preview the <Button type="button" variant="link" onClick={() => setSheet('Terms')}>Terms</Button>, <Button type="button" variant="link" onClick={() => setSheet('SMS Terms')}>SMS Terms</Button> and <Button type="button" variant="link" onClick={() => setSheet('Privacy')}>Privacy</Button> information.</p>
       </form>}
 
       {step === 'code' && <form onSubmit={submitCode} className="beni-setup-form" noValidate>
