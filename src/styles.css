@@ -348,7 +348,10 @@ button,a,input { -webkit-tap-highlight-color: transparent; }
 .beni-setup-header { display: flex; align-items: center; gap: 16px; padding-right: 56px; color: var(--muted-foreground); font-size: 14px; }
 .beni-setup-header > button { min-height: 44px; margin-left: -12px; font-size: 16px; }
 .beni-setup-body { padding-top: 28px; }
-.beni-setup-form { min-height: calc(100dvh - 124px); display: flex; flex-direction: column; gap: 18px; }
+.beni-setup-form { height: calc(100dvh - 72px - max(18px, env(safe-area-inset-top)) - max(24px, env(safe-area-inset-bottom))); display: grid; grid-template-rows: minmax(0, 1fr) 110px 90px; gap: 18px; }
+.beni-setup-content { min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 18px; scrollbar-width: thin; padding-bottom: 4px; }
+.beni-setup-content > * { flex-shrink: 0; }
+.beni-setup-content > p { margin: 0; }
 .beni-setup-form h1 { font-size: 42px; line-height: 1.08; letter-spacing: -.02em; outline: none; }
 .beni-setup-form > p { margin: 0; }
 .beni-setup-cue { font-size: 34px; line-height: 1; }
@@ -359,12 +362,10 @@ button,a,input { -webkit-tap-highlight-color: transparent; }
 .beni-setup-consent small,.beni-setup-options small { display: block; font-size: 13px; color: var(--muted-foreground); line-height: 1.5; margin-top: 4px; }
 .beni-setup-legal { font-size: 13px; color: var(--muted-foreground); }
 .beni-setup-legal button { height: 44px; font-size: inherit; padding: 0 3px; }
-.beni-setup-footer { display: grid; gap: 6px; margin-top: auto; padding-top: 28px; }
+.beni-setup-footer { display: grid; gap: 6px; align-content: start; }
 .beni-setup-footer > button { min-height: 48px; font-size: 17px; }
 .beni-setup-footer > button:first-child { min-height: 56px; box-shadow: none; }
-.beni-setup-phone-form { min-height: calc(100dvh - 72px - max(18px, env(safe-area-inset-top)) - max(24px, env(safe-area-inset-bottom))); }
-.beni-setup-phone-form > .beni-setup-footer { margin-top: 0; }
-.beni-setup-phone-form > .beni-setup-legal { margin-top: auto; padding-top: 24px; }
+.beni-setup-phone-form > .beni-setup-legal { align-self: end; }
 .beni-setup-code-actions { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
 .beni-setup-sms-steps { display: grid; gap: 24px; list-style: none; padding: 0; margin: 12px 0 0; }
 .beni-setup-sms-steps li { display: flex; gap: 14px; align-items: flex-start; font-size: 16px; }
@@ -398,7 +399,7 @@ button,a,input { -webkit-tap-highlight-color: transparent; }
 .beni-setup-recipient { align-self: center; }
 .beni-setup-conversation .bubble,.beni-setup-conversation .bubble-user { padding: 14px 18px; font-size: 16px; line-height: 1.5; box-shadow: none; }
 .beni-setup-conversation .bubble-user { align-self: flex-end; }
-@media (min-width: 600px) { .beni-setup-screen { min-height: 844px; } .beni-setup-form { min-height: 720px; } .beni-setup-phone-form { min-height: 730px; } }
+@media (min-width: 600px) { .beni-setup-screen { min-height: 844px; } .beni-setup-form { height: 730px; } }
 @media (max-width: 370px) { .beni-setup-screen { padding-inline: 20px; } .beni-setup-form h1 { font-size: 38px; } }
 @media (prefers-reduced-motion: reduce) { .beni-setup-sheet,.beni-setup-sheet ~ * { animation: none !important; transition: none !important; } }
 @media (min-width: 600px) { .beni-demo-browser { padding: 24px; } .beni-demo-canvas { min-height: 844px; border: 1px solid var(--border); border-radius: var(--radius); } }

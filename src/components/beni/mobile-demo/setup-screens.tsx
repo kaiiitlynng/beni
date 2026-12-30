@@ -70,17 +70,20 @@ export function MobileDemoSetup({ returning = false, onExit }: { returning?: boo
     <header className="beni-setup-header"><Button variant="ghost" onClick={back}>← Back</Button></header>
     <div className="beni-setup-body" key={step}>
       {step === 'phone' && <form onSubmit={submitPhone} className="beni-setup-form beni-setup-phone-form" noValidate>
+        <div className="beni-setup-content">
         <div className="beni-setup-cue" aria-hidden="true">☎️</div>
         <h1 ref={heading} tabIndex={-1}>{returning ? 'Welcome back.' : 'Your number, please.'}</h1>
         <label className="beni-setup-field" htmlFor="demo-phone">Mobile number
           <Input id="demo-phone" type="tel" inputMode="tel" autoComplete="off" placeholder="(415) 555-0123" value={formatDemoPhone(digits, country)} aria-invalid={Boolean(error)} aria-describedby={error ? 'demo-setup-error' : undefined} onChange={event => { setDigits(phoneDigits(event.target.value, country)); setFirstText(false); setContactAdded(false); setError(''); }} />
         </label>
         {error && <p id="demo-setup-error" role="alert" className="beni-setup-error">{error}</p>}
+        </div>
         <div className="beni-setup-footer"><Button type="submit" size="lg">Continue</Button></div>
         <p className="beni-setup-legal">Preview the <Button type="button" variant="link" onClick={() => setSheet('Terms')}>Terms</Button>, <Button type="button" variant="link" onClick={() => setSheet('SMS Terms')}>SMS Terms</Button> and <Button type="button" variant="link" onClick={() => setSheet('Privacy')}>Privacy</Button> information.</p>
       </form>}
 
       {step === 'code' && <form onSubmit={submitCode} className="beni-setup-form" noValidate>
+        <div className="beni-setup-content">
         <div className="beni-setup-cue" aria-hidden="true">💬</div>
         <h1 ref={heading} tabIndex={-1}>Six digits. That’s it.</h1>
         <label className="beni-setup-field" htmlFor="demo-code">Verification code</label>
@@ -88,10 +91,12 @@ export function MobileDemoSetup({ returning = false, onExit }: { returning?: boo
         {error && <p role="alert" className="beni-setup-error">{error}</p>}
         {notice && <p role="status" className="beni-setup-note">{notice}</p>}
         <div className="beni-setup-code-actions"><Button type="button" variant="link" className="beni-setup-inline" onClick={() => go('phone')}>Change number</Button><Button type="button" variant="link" className="beni-setup-inline" disabled={resendSeconds > 0} onClick={() => { setCode(''); setError(''); setResendSeconds(30); setNotice('A fresh code is ready in the walkthrough.'); }}>{resendSeconds > 0 ? `Resend code in ${resendSeconds}s` : 'Resend code'}</Button></div>
+        </div>
         <div className="beni-setup-footer"><Button type="submit" size="lg" disabled={code.length !== 6}>Verify code</Button></div>
       </form>}
 
       {step === 'name' && <form onSubmit={submitName} className="beni-setup-form" noValidate>
+        <div className="beni-setup-content">
         <div className="beni-setup-cue" aria-hidden="true">👋</div>
         <h1 ref={heading} tabIndex={-1}>Hey, {displayName}.</h1>
         <p>What should Beni call you?</p>
@@ -99,10 +104,12 @@ export function MobileDemoSetup({ returning = false, onExit }: { returning?: boo
         <fieldset className="beni-setup-options"><legend>How do you like your replies?</legend>{styles.map(item => <Button type="button" variant="ghost" key={item.label} aria-pressed={style === item.label} onClick={() => setStyle(item.label)}><span aria-hidden="true">{item.emoji}</span><span>{item.label}</span><span className="beni-setup-check" aria-hidden="true">{style === item.label ? '✓' : ''}</span></Button>)}</fieldset>
         <div className="bubble beni-setup-example" aria-label="Reply preview">{styles.find(item => item.label === style)?.example.replace('{name}', displayName)}</div>
         {error && <p role="alert" className="beni-setup-error">{error}</p>}
+        </div>
         <div className="beni-setup-footer"><Button type="submit" size="lg">Continue</Button></div>
       </form>}
 
       {step === 'destination' && <div className="beni-setup-form">
+        <div className="beni-setup-content">
         <div className="beni-setup-cue" aria-hidden="true">📬</div>
         <h1 ref={heading} tabIndex={-1}>Text Beni from Messages.</h1>
         <ol className="beni-setup-sms-steps">
@@ -111,14 +118,17 @@ export function MobileDemoSetup({ returning = false, onExit }: { returning?: boo
           <li><span aria-hidden="true">📌</span><div><strong>Keep Beni close.</strong><p>On iPhone, touch and hold the conversation, then choose Pin.</p></div></li>
         </ol>
         {firstText && <p role="status">First-text preview complete ✓</p>}
+        </div>
         <div className="beni-setup-footer"><Button size="lg" onClick={() => { if (!firstText) setSheet('Messages'); else go('complete'); }}>{firstText ? 'Finish setup preview' : 'Preview Messages'}</Button>{firstText && <Button variant="ghost" onClick={() => setSheet('Messages')}>View Messages again</Button>}</div>
       </div>}
 
       {step === 'complete' && <div className="beni-setup-form">
+        <div className="beni-setup-content">
         <div className="beni-setup-cue" aria-hidden="true">🌱</div><h1 ref={heading} tabIndex={-1}>All set, {displayName}.</h1>
         <p>Your setup preview is complete.</p>
         <dl className="beni-setup-summary"><div><dt>Name</dt><dd>{name}</dd></div><div><dt>Reply style</dt><dd>{style}</dd></div><div><dt>Conversation</dt><dd>SMS in Messages</dd></div></dl>
         <p className="beni-setup-note">No account was created. The conversational demo is the next stage.</p>
+        </div>
         <div className="beni-setup-footer"><Button size="lg" onClick={onExit}>Restart demo</Button><Button variant="ghost" onClick={() => go('destination')}>Review SMS setup</Button></div>
       </div>}
     </div>
