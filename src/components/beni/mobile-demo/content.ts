@@ -2,5 +2,4 @@
 export const openingPrompts = [
   { text: 'What dental benefits do I have?', emoji: '🦷' },
   { text: 'Help me find time for care', emoji: '📅' },
-  { text: 'What should I check before break?', emoji: '🌱' },
 ] as const;

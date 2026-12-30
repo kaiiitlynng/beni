@@ -15,15 +15,15 @@ export function MobileDemoOpening({ children, started, onStart, onReturning }: {
         <header className="beni-demo-top"><span className="wordmark">beni.</span></header>
         <section className="beni-demo-intro" aria-label="Welcome to Beni">
           <h1>A little room<br />for your care.</h1>
-          <div className="beni-demo-actions">
-            <Button size="lg" disabled={!ready} onClick={onStart}>Get started</Button>
-            <Button variant="link" onClick={onReturning}>I already have an account</Button>
-          </div>
         </section>
         <div className="beni-bubble-playground" aria-hidden="true">
           {openingPrompts.map((prompt, index) => <div key={prompt.text} className={`bubble beni-play-bubble beni-play-bubble-${index}`}>
             <span>{prompt.emoji}</span>{prompt.text}
           </div>)}
+        </div>
+        <div className="beni-demo-actions">
+          <Button size="lg" disabled={!ready} onClick={onStart}>Get started</Button>
+          <Button variant="link" onClick={onReturning}>I already have an account</Button>
         </div>
       </> : <div className="beni-demo-existing">{children}</div>}
       <div className="beni-traveling-avatar" aria-hidden="true"><div className="phone-avatar">b.</div></div>
