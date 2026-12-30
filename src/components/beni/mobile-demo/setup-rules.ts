@@ -6,7 +6,6 @@ export const demoCountries = {
 } as const;
 export type DemoCountry = keyof typeof demoCountries;
 export type DemoStyle = 'Keep it short' | 'Give me details' | 'Make it fun';
-export type DemoDestination = 'messages' | 'in-app';
 
 export function phoneDigits(raw: string, country: DemoCountry): string {
   let digits = raw.replace(/\D/g, '');
@@ -34,8 +33,4 @@ export function validDemoPhone(digits: string, country: DemoCountry): boolean {
 export function demoCodeResult(code: string): 'verified' | 'expired' | 'invalid' {
   if (code === '123456') return 'verified';
   return code === '999999' ? 'expired' : 'invalid';
-}
-
-export function canPreviewMessages(consent: boolean, verified: boolean): boolean {
-  return consent && verified;
 }

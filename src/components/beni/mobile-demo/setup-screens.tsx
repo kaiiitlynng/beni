@@ -3,16 +3,12 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { InputOTP, InputOTPGroup, InputOTPSlot } from '@/components/ui/input-otp';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
-import { demoCodeResult, formatDemoPhone, phoneDigits, validDemoPhone, type DemoCountry, type DemoStyle } from './setup-rules';
-import { demoBeniNumber } from './content';
+import { demoCodeResult, formatDemoPhone, phoneDigits, validDemoPhone, type DemoCountry } from './setup-rules';
+import { MobileDemoThread } from './thread-screen';
+import { newThread, type DemoThread } from './thread-script';
 
-type Step = 'phone' | 'code' | 'name' | 'destination' | 'complete';
-type PreviewSheet = 'Terms' | 'SMS Terms' | 'Privacy' | 'Messages' | null;
-const styles: { label: DemoStyle; emoji: string; example: string }[] = [
-  { label: 'Keep it short', emoji: '✂️', example: 'Hey, {name}. Let’s check your benefits.' },
-  { label: 'Give me details', emoji: '📝', example: 'Hey, {name}. We’ll look at what your plan covers, then choose what to check next.' },
-  { label: 'Make it fun', emoji: '🌱', example: 'Hey, {name}! Let’s give that benefits plan a little attention.' },
-];
+type Step = 'phone' | 'code' | 'name' | 'text' | 'thread' | 'complete';
+type PreviewSheet = 'Terms' | 'SMS Terms' | 'Privacy' | null;
 
 /** All actions stay in React state. No auth, storage, provider calls or external messaging. */
 export function MobileDemoSetup({ returning = false, onExit }: { returning?: boolean; onExit: () => void }) {
@@ -23,10 +19,9 @@ export function MobileDemoSetup({ returning = false, onExit }: { returning?: boo
   const [code, setCode] = useState('');
   const [resendSeconds, setResendSeconds] = useState(0);
   const [name, setName] = useState('');
-  const [style, setStyle] = useState<DemoStyle>('Make it fun');
   const [sheet, setSheet] = useState<PreviewSheet>(null);
   const [contactAdded, setContactAdded] = useState(false);
-  const [firstText, setFirstText] = useState(false);
+  const [thread, setThread] = useState<DemoThread>(newThread);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const heading = useRef<HTMLHeadingElement>(null);
@@ -44,8 +39,9 @@ export function MobileDemoSetup({ returning = false, onExit }: { returning?: boo
     if (step === 'phone') onExit();
     else if (step === 'code') go('phone');
     else if (step === 'name') go('code');
-    else if (step === 'destination') go('name');
-    else go('destination');
+    else if (step === 'text') go('name');
+    else if (step === 'thread') go('text');
+    else go('thread');
   }
   function submitPhone(event: FormEvent) {
     event.preventDefault();
@@ -64,7 +60,7 @@ export function MobileDemoSetup({ returning = false, onExit }: { returning?: boo
   function submitName(event: FormEvent) {
     event.preventDefault();
     if (!name.trim()) { setError('Enter the name you’d like Beni to use.'); return; }
-    setName(name.trim()); go('destination');
+    setName(name.trim()); setThread(newThread); setContactAdded(false); go('text');
   }
 
   return <main className="beni-setup-screen">
@@ -75,7 +71,7 @@ export function MobileDemoSetup({ returning = false, onExit }: { returning?: boo
         <div className="beni-setup-cue" aria-hidden="true">☎️</div>
         <h1 ref={heading} tabIndex={-1}>{returning ? 'Welcome back.' : 'Your number, please.'}</h1>
         <label className="beni-setup-field" htmlFor="demo-phone">Mobile number
-          <Input id="demo-phone" type="tel" inputMode="tel" autoComplete="off" placeholder="(415) 555-0123" value={formatDemoPhone(digits, country)} aria-invalid={Boolean(error)} aria-describedby={error ? 'demo-setup-error' : undefined} onChange={event => { setDigits(phoneDigits(event.target.value, country)); setFirstText(false); setContactAdded(false); setError(''); }} />
+          <Input id="demo-phone" type="tel" inputMode="tel" autoComplete="off" placeholder="(415) 555-0123" value={formatDemoPhone(digits, country)} aria-invalid={Boolean(error)} aria-describedby={error ? 'demo-setup-error' : undefined} onChange={event => { setDigits(phoneDigits(event.target.value, country)); setError(''); }} />
         </label>
         {error && <p id="demo-setup-error" role="alert" className="beni-setup-error">{error}</p>}
         </div>
@@ -102,46 +98,36 @@ export function MobileDemoSetup({ returning = false, onExit }: { returning?: boo
         <h1 ref={heading} tabIndex={-1}>Hey, {displayName}.</h1>
         <p>What should Beni call you?</p>
         <label className="beni-setup-field" htmlFor="demo-name">First name<Input id="demo-name" autoComplete="off" maxLength={40} placeholder="Sam" value={name} aria-invalid={Boolean(error)} onChange={event => { setName(event.target.value); setError(''); }} /></label>
-        <fieldset className="beni-setup-options"><legend>How do you like your replies?</legend>{styles.map(item => <Button type="button" variant="ghost" key={item.label} aria-pressed={style === item.label} onClick={() => setStyle(item.label)}><span aria-hidden="true">{item.emoji}</span><span>{item.label}</span><span className="beni-setup-check" aria-hidden="true">{style === item.label ? '✓' : ''}</span></Button>)}</fieldset>
-        <div className="bubble beni-setup-example" aria-label="Reply preview">{styles.find(item => item.label === style)?.example.replace('{name}', displayName)}</div>
         {error && <p role="alert" className="beni-setup-error">{error}</p>}
         </div>
         <div className="beni-setup-footer"><Button type="submit" size="lg">Continue</Button></div>
       </form>}
 
-      {step === 'destination' && <div className="beni-setup-form">
+      {step === 'text' && <div className="beni-setup-form beni-setup-phone-form">
         <div className="beni-setup-content">
-        <div className="beni-setup-cue" aria-hidden="true">📬</div>
-        <h1 ref={heading} tabIndex={-1}>Beni texts you first.</h1>
-        <p className="beni-setup-guidance">Check Apple Messages — you should have received a text from Beni at <strong className="whitespace-nowrap">{demoBeniNumber}</strong>.</p>
-        <ol className="beni-setup-sms-steps">
-          <li><span aria-hidden="true">👤</span><div><strong>Create New Contact.</strong><p>Tap the number at the top of the thread, tap <strong>Info</strong>, then <strong>Create New Contact</strong> and save as Beni.</p></div></li>
-          <li><span aria-hidden="true">💬</span><div><strong>Reply in the thread.</strong><p>Send <strong>hi beni</strong> in that same Messages thread to start chatting.</p></div></li>
-          <li><span aria-hidden="true">📌</span><div><strong>Pin in Messages.</strong><p>In your Messages list, swipe right or touch and hold Beni’s thread, then tap <strong>Pin</strong>.</p></div></li>
-        </ol>
-        {firstText && <p role="status">First-text preview complete ✓</p>}
+        <div className="beni-setup-cue" aria-hidden="true">💬</div>
+        <h1 ref={heading} tabIndex={-1}>Now, say hi.</h1>
+        <p>Beni lives in your texts. We wrote the first one for you, so just press send.</p>
         </div>
-        <div className="beni-setup-footer"><Button size="lg" onClick={() => { if (!firstText) setSheet('Messages'); else go('complete'); }}>{firstText ? 'Finish setup preview' : 'Preview Messages'}</Button>{firstText && <Button variant="ghost" onClick={() => setSheet('Messages')}>View Messages again</Button>}</div>
+        <div className="beni-setup-footer"><Button size="lg" onClick={() => go('thread')}>{thread.messages.length ? 'Back to Messages' : 'Text Beni'}</Button></div>
+        <p className="beni-setup-legal">Texting Beni means you agree to get replies and reminders. Message frequency varies. Message and data rates may apply. Reply STOP to stop or HELP for help.</p>
       </div>}
+
+      {step === 'thread' && <MobileDemoThread name={displayName} thread={thread} contactSaved={contactAdded} onChange={setThread} onSaveContact={() => setContactAdded(true)} onFinish={() => go('complete')} />}
 
       {step === 'complete' && <div className="beni-setup-form">
         <div className="beni-setup-content">
         <div className="beni-setup-cue" aria-hidden="true">🌱</div><h1 ref={heading} tabIndex={-1}>All set, {displayName}.</h1>
-        <p>Your setup preview is complete.</p>
-        <dl className="beni-setup-summary"><div><dt>Name</dt><dd>{name}</dd></div><div><dt>Reply style</dt><dd>{style}</dd></div><div><dt>Conversation</dt><dd>SMS in Messages</dd></div></dl>
-        <p className="beni-setup-note">No account was created. The conversational demo is the next stage.</p>
+        <p>To keep Beni handy, touch and hold the thread in Messages, then tap <strong>Pin</strong>.</p>
+        <dl className="beni-setup-summary"><div><dt>Name</dt><dd>{name}</dd></div><div><dt>Reply style</dt><dd>{thread.style}</dd></div><div><dt>Calendar hold</dt><dd>{thread.held ? thread.slot : 'None'}</dd></div></dl>
+        <p className="beni-setup-note">This was a demo. No account was created, and no texts or calendar holds left this page.</p>
         </div>
-        <div className="beni-setup-footer"><Button size="lg" onClick={onExit}>Restart demo</Button><Button variant="ghost" onClick={() => go('destination')}>Review SMS setup</Button></div>
+        <div className="beni-setup-footer"><Button size="lg" onClick={onExit}>Restart demo</Button><Button variant="ghost" onClick={() => go('thread')}>Back to Messages</Button></div>
       </div>}
     </div>
     <Sheet open={sheet !== null} onOpenChange={open => { if (!open) setSheet(null); }}><SheetContent side="bottom" className="beni-setup-sheet">
-      <SheetHeader><SheetTitle>{sheet === 'Messages' ? 'Beni’s first message' : `${sheet ?? ''} preview`}</SheetTitle><SheetDescription>{sheet === 'Messages' ? 'An iPhone walkthrough, entirely inside this demo.' : 'Demo information, not a legal agreement.'}</SheetDescription></SheetHeader>
-      {sheet === 'Messages' ? <div className="beni-setup-sheet-body">
-        <div className="beni-setup-conversation" aria-label="Messages preview"><p className="beni-setup-recipient">{contactAdded ? `beni 🌱 · ${demoBeniNumber}` : demoBeniNumber}</p><div className="bubble">Hey, {displayName}! It’s Beni. Save this number, then reply “hi beni” when you’re ready.</div>{firstText && <><div className="bubble-user">hi beni</div><div className="bubble">We can start by looking at a sample benefits plan.</div></>}</div>
-        <Button variant="outline" onClick={() => setContactAdded(true)} disabled={contactAdded}>{contactAdded ? 'Beni added in preview ✓' : 'Preview adding Beni to Contacts'}</Button>
-        <p className="beni-setup-note">In Apple Messages, swipe right or touch and hold Beni’s thread, then tap Pin.</p>
-        <Button size="lg" onClick={() => { if (!firstText) setFirstText(true); else { setSheet(null); go('complete'); } }}>{firstText ? 'Finish setup preview' : 'Preview sending “hi beni”'}</Button>
-      </div> : <div className="beni-setup-sheet-body"><p>{sheet === 'Terms' ? 'This walkthrough lets you try setup with temporary entries. Restarting or reloading clears your choices. It does not create an account or connect a service.' : sheet === 'SMS Terms' ? 'Text consent is optional in this preview. In a real text service, frequency varies, message and data rates may apply, STOP ends texts and HELP requests help. This demo sends no messages.' : 'Names, numbers and preferences entered here stay in temporary page state. They are not submitted to Beni or saved by this walkthrough.'}</p><Button onClick={() => setSheet(null)}>Got it</Button></div>}
+      <SheetHeader><SheetTitle>{`${sheet ?? ''} preview`}</SheetTitle><SheetDescription>Demo information, not a legal agreement.</SheetDescription></SheetHeader>
+      <div className="beni-setup-sheet-body"><p>{sheet === 'Terms' ? 'This walkthrough lets you try setup with temporary entries. Restarting or reloading clears your choices. It does not create an account or connect a service.' : sheet === 'SMS Terms' ? 'In a real text service, sending the first text is how you agree to get replies. Frequency varies, message and data rates may apply, STOP ends texts and HELP requests help. This demo sends no messages.' : 'Names, numbers and preferences entered here stay in temporary page state. They are not submitted to Beni or saved by this walkthrough.'}</p><Button onClick={() => setSheet(null)}>Got it</Button></div>
     </SheetContent></Sheet>
   </main>;
 }

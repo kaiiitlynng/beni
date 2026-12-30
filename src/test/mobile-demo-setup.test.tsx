@@ -51,45 +51,49 @@ function enterNameStep() {
   fireEvent.change(screen.getByLabelText('Verification code'), { target: { value: '123456' } });
   fireEvent.click(screen.getByRole('button', { name: 'Verify code' }));
 }
-it('guides SMS setup without choosing a channel and keeps messaging simulated', () => {
+function reachThread() {
+  enterNameStep();
+  fireEvent.change(screen.getByLabelText('First name'), { target: { value: '  Kaitlyn  ' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Text Beni' }));
+}
+const tap = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
+it('requires a name and shows text terms before the first text', () => {
   render(<MobileDemoSetup onExit={vi.fn()} />);
   enterNameStep();
+  tap('Continue');
+  expect(screen.getByRole('alert')).toHaveTextContent('Enter the name');
   fireEvent.change(screen.getByLabelText('First name'), { target: { value: 'Kaitlyn' } });
-  fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
-  expect(screen.getByText(/should have received a text from Beni/i)).toHaveTextContent('+1 (415) 555-0100');
-  const steps = screen.getAllByRole('listitem');
-  expect(steps[0]).toHaveTextContent('Tap the number at the top of the thread, tap Info, then Create New Contact and save as Beni.');
-  expect(steps[1]).toHaveTextContent('Send hi beni in that same Messages thread to start chatting.');
-  expect(steps[2]).toHaveTextContent('In your Messages list, swipe right or touch and hold Beni’s thread, then tap Pin.');
-  fireEvent.click(screen.getByRole('button', { name: 'Preview Messages' }));
-  expect(screen.getByLabelText('Messages preview')).toHaveTextContent('+1 (415) 555-0100');
-  expect(screen.getByLabelText('Messages preview')).toHaveTextContent('Hey, Kaitlyn! It’s Beni.');
-  expect(screen.getByLabelText('Messages preview').querySelector('.bubble-user')).toBeNull();
-  fireEvent.click(screen.getByRole('button', { name: 'Preview adding Beni to Contacts' }));
-  fireEvent.click(screen.getByRole('button', { name: 'Preview sending “hi beni”' }));
-  expect(screen.getByLabelText('Messages preview')).toHaveTextContent('hi beni');
-  expect(screen.getByLabelText('Messages preview')).toHaveTextContent('Hey, Kaitlyn!');
-  expect(screen.getByLabelText('Messages preview').querySelector('.bubble')).toHaveTextContent('It’s Beni.');
-  fireEvent.click(screen.getByRole('button', { name: 'Finish setup preview' }));
-  expect(screen.getByRole('heading', { name: 'All set, Kaitlyn.' })).toBeVisible();
-  expect(document.querySelector('a[href^="sms:"],a[download],input[type="password"],input[type="file"]')).toBeNull();
+  tap('Continue');
+  expect(screen.getByText(/Reply STOP to stop or HELP for help/)).toBeVisible();
 });
-it('requires a name, previews style, and completes without accounts or external actions', () => {
+it('lets the user send the first text, then finishes setup inside the thread', () => {
   const onExit = vi.fn();
   render(<MobileDemoSetup onExit={onExit} />);
-  enterNameStep();
-  fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
-  expect(screen.getByRole('alert')).toHaveTextContent('Enter the name');
-  fireEvent.change(screen.getByLabelText('First name'), { target: { value: '  Kaitlyn  ' } });
-  fireEvent.click(screen.getByRole('button', { name: 'Keep it short' }));
-  expect(screen.getByLabelText('Reply preview')).toHaveTextContent('Hey, Kaitlyn. Let’s check your benefits.');
-  fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
-  fireEvent.click(screen.getByRole('button', { name: 'Preview Messages' }));
-  fireEvent.click(screen.getByRole('button', { name: 'Preview sending “hi beni”' }));
-  fireEvent.click(screen.getByRole('button', { name: 'Finish setup preview' }));
+  reachThread();
+  const log = screen.getByRole('log');
+  expect(log.querySelector('.bubble')).toBeNull();
+  expect(screen.getByLabelText('Text message')).toHaveValue('hi beni');
+  tap('Send');
+  expect(log.querySelector('.bubble')).toHaveTextContent('You: hi beni');
+  expect(log).toHaveTextContent('Hey, Kaitlyn! I’m Beni, an AI assistant');
+  tap('Save contact');
+  expect(screen.getByRole('heading', { name: 'beni 🌱' })).toBeVisible();
+  for (const reply of ['Check my dental benefits', 'Use a sample plan', 'Find a time', 'Mornings', 'Yes, hold it', 'Keep it short']) tap(reply);
+  tap('Finish');
   expect(screen.getByRole('heading', { name: 'All set, Kaitlyn.' })).toBeVisible();
-  expect(screen.getByText('No account was created. The conversational demo is the next stage.')).toBeVisible();
+  expect(screen.getByText('Tuesday at 9:00 AM')).toBeVisible();
+  expect(screen.getByText('Keep it short')).toBeVisible();
   expect(document.querySelector('a[href^="sms:"],a[download],input[type="password"],input[type="file"]')).toBeNull();
-  fireEvent.click(screen.getByRole('button', { name: 'Restart demo' }));
+  tap('Restart demo');
   expect(onExit).toHaveBeenCalledOnce();
+});
+it('keeps the thread when stepping back and returning', () => {
+  render(<MobileDemoSetup onExit={vi.fn()} />);
+  reachThread();
+  tap('Send');
+  tap('← Back');
+  tap('Back to Messages');
+  expect(screen.getByRole('log')).toHaveTextContent('hi beni');
+  expect(screen.getByLabelText('Text message')).toHaveValue('');
 });
