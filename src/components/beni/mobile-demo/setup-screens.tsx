@@ -4,6 +4,7 @@ import { Input } from '@/components/ui/input';
 import { InputOTP, InputOTPGroup, InputOTPSlot } from '@/components/ui/input-otp';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { demoCodeResult, formatDemoPhone, phoneDigits, validDemoPhone, type DemoCountry, type DemoStyle } from './setup-rules';
+import { demoBeniNumber } from './content';
 
 type Step = 'phone' | 'code' | 'name' | 'destination' | 'complete';
 type PreviewSheet = 'Terms' | 'SMS Terms' | 'Privacy' | 'Messages' | null;
@@ -111,10 +112,14 @@ export function MobileDemoSetup({ returning = false, onExit }: { returning?: boo
       {step === 'destination' && <div className="beni-setup-form">
         <div className="beni-setup-content">
         <div className="beni-setup-cue" aria-hidden="true">📬</div>
-        <h1 ref={heading} tabIndex={-1}>Text Beni from Messages.</h1>
+        <h1 ref={heading} tabIndex={-1}>Beni texts you first.</h1>
+        <div className="beni-setup-conversation" aria-label="Beni’s first message">
+          <p className="beni-setup-recipient">{demoBeniNumber}</p>
+          <div className="bubble">Hey, {displayName}! It’s Beni. Save this number, then reply “hi beni” when you’re ready.</div>
+        </div>
         <ol className="beni-setup-sms-steps">
-          <li><span aria-hidden="true">👋</span><div><strong>Add Beni to Contacts.</strong><p>Save Beni’s texting number so you can find the conversation.</p></div></li>
-          <li><span aria-hidden="true">💬</span><div><strong>Send your first text.</strong><p>Open Messages, start a conversation with Beni, and send <strong>hi beni</strong>.</p></div></li>
+          <li><span aria-hidden="true">👋</span><div><strong>Add Beni to Contacts.</strong><p>Open the number at the top of Beni’s message and save it as Beni.</p></div></li>
+          <li><span aria-hidden="true">💬</span><div><strong>Reply to Beni.</strong><p>In the same conversation, send <strong>hi beni</strong>.</p></div></li>
           <li><span aria-hidden="true">📌</span><div><strong>Keep Beni close.</strong><p>On iPhone, touch and hold the conversation, then choose Pin.</p></div></li>
         </ol>
         {firstText && <p role="status">First-text preview complete ✓</p>}
@@ -133,10 +138,10 @@ export function MobileDemoSetup({ returning = false, onExit }: { returning?: boo
       </div>}
     </div>
     <Sheet open={sheet !== null} onOpenChange={open => { if (!open) setSheet(null); }}><SheetContent side="bottom" className="beni-setup-sheet">
-      <SheetHeader><SheetTitle>{sheet === 'Messages' ? 'Your first text to Beni' : `${sheet ?? ''} preview`}</SheetTitle><SheetDescription>{sheet === 'Messages' ? 'An iPhone walkthrough, entirely inside this demo.' : 'Demo information, not a legal agreement.'}</SheetDescription></SheetHeader>
+      <SheetHeader><SheetTitle>{sheet === 'Messages' ? 'Beni’s first message' : `${sheet ?? ''} preview`}</SheetTitle><SheetDescription>{sheet === 'Messages' ? 'An iPhone walkthrough, entirely inside this demo.' : 'Demo information, not a legal agreement.'}</SheetDescription></SheetHeader>
       {sheet === 'Messages' ? <div className="beni-setup-sheet-body">
+        <div className="beni-setup-conversation" aria-label="Messages preview"><p className="beni-setup-recipient">{contactAdded ? `beni 🌱 · ${demoBeniNumber}` : demoBeniNumber}</p><div className="bubble">Hey, {displayName}! It’s Beni. Save this number, then reply “hi beni” when you’re ready.</div>{firstText && <><div className="bubble-user">hi beni</div><div className="bubble">We can start by looking at a sample benefits plan.</div></>}</div>
         <Button variant="outline" onClick={() => setContactAdded(true)} disabled={contactAdded}>{contactAdded ? 'Beni added in preview ✓' : 'Preview adding Beni to Contacts'}</Button>
-        <div className="beni-setup-conversation" aria-label="Messages preview"><p className="beni-setup-recipient">beni 🌱</p>{firstText ? <><div className="bubble-user">hi beni</div><div className="bubble">Hey, {displayName}! We can start by looking at a sample benefits plan.</div></> : <p>Your conversation starts with you.</p>}</div>
         <p className="beni-setup-note">On iPhone, touch and hold Beni’s conversation in Messages, then choose Pin.</p>
         <Button size="lg" onClick={() => { if (!firstText) setFirstText(true); else { setSheet(null); go('complete'); } }}>{firstText ? 'Finish setup preview' : 'Preview sending “hi beni”'}</Button>
       </div> : <div className="beni-setup-sheet-body"><p>{sheet === 'Terms' ? 'This walkthrough lets you try setup with temporary entries. Restarting or reloading clears your choices. It does not create an account or connect a service.' : sheet === 'SMS Terms' ? 'Text consent is optional in this preview. In a real text service, frequency varies, message and data rates may apply, STOP ends texts and HELP requests help. This demo sends no messages.' : 'Names, numbers and preferences entered here stay in temporary page state. They are not submitted to Beni or saved by this walkthrough.'}</p><Button onClick={() => setSheet(null)}>Got it</Button></div>}

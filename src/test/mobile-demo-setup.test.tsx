@@ -57,10 +57,14 @@ it('guides SMS setup without choosing a channel and keeps messaging simulated', 
   fireEvent.change(screen.getByLabelText('First name'), { target: { value: 'Kaitlyn' } });
   fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
   fireEvent.click(screen.getByRole('button', { name: 'Preview Messages' }));
+  expect(screen.getByLabelText('Messages preview')).toHaveTextContent('+1 (415) 555-0100');
+  expect(screen.getByLabelText('Messages preview')).toHaveTextContent('Hey, Kaitlyn! It’s Beni.');
+  expect(screen.getByLabelText('Messages preview').querySelector('.bubble-user')).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'Preview adding Beni to Contacts' }));
   fireEvent.click(screen.getByRole('button', { name: 'Preview sending “hi beni”' }));
   expect(screen.getByLabelText('Messages preview')).toHaveTextContent('hi beni');
   expect(screen.getByLabelText('Messages preview')).toHaveTextContent('Hey, Kaitlyn!');
+  expect(screen.getByLabelText('Messages preview').querySelector('.bubble')).toHaveTextContent('It’s Beni.');
   fireEvent.click(screen.getByRole('button', { name: 'Finish setup preview' }));
   expect(screen.getByRole('heading', { name: 'All set, Kaitlyn.' })).toBeVisible();
   expect(document.querySelector('a[href^="sms:"],a[download],input[type="password"],input[type="file"]')).toBeNull();
