@@ -3,18 +3,21 @@ import type { DemoStyle } from './setup-rules';
 
 /** Scripted, fictional text thread. Pure transitions: one ask at a time, and nothing is held without a yes. */
 export type ThreadAsk = 'first-text' | 'topic' | 'plan' | 'offer-time' | 'when' | 'approve' | 'style' | 'done';
-export type ThreadMessage = { from: 'beni' | 'you'; text: string; card?: 'contact' };
+export type ThreadMessage = { from: 'beni' | 'you'; text: string; card?: 'contact' | 'file' };
 export type DemoThread = {
   ask: ThreadAsk;
   messages: ThreadMessage[];
+  /** File name, or the sample plan. The file's contents are never read. */
+  plan: string | null;
   slot: string | null;
   held: boolean;
   style: DemoStyle | null;
   paused: boolean;
 };
 
+export const samplePlan = 'Sample plan';
 export const firstText = 'hi beni';
-export const newThread: DemoThread = { ask: 'first-text', messages: [], slot: null, held: false, style: null, paused: false };
+export const newThread: DemoThread = { ask: 'first-text', messages: [], plan: null, slot: null, held: false, style: null, paused: false };
 
 const replies: Record<ThreadAsk, readonly string[]> = {
   'first-text': [],
@@ -31,6 +34,9 @@ export function suggestedReplies(thread: DemoThread): readonly string[] {
   return thread.paused ? ['START'] : replies[thread.ask];
 }
 
+const askTopic = 'What should we do first?';
+const finding = 'The sample plan covers 2 preventive dental visits a year (page 4).';
+const askTimeForOne = 'Want to find time for one?';
 const askWhen = 'When do visits usually suit you?';
 const askStyle = 'Last question: how do you like your replies?';
 const closing: Record<DemoStyle, string> = {
@@ -41,6 +47,20 @@ const closing: Record<DemoStyle, string> = {
 
 function proposal(slot: string): string {
   return `How about a one-hour dental hold on ${slot}? It only blocks your calendar. It doesn’t book a dentist.`;
+}
+
+/** Adds a chosen care plan by name. Works at the plan step or later, and keeps any other open question. */
+export function sendPlan(thread: DemoThread, fileName: string): DemoThread {
+  if (thread.paused || thread.ask === 'first-text') return thread;
+  const lines = ['Got it, thanks! This demo doesn’t open your file, so I’ll answer from a sample plan.'];
+  if (thread.ask === 'plan') lines.push(askTopic);
+  else if (thread.ask === 'offer-time' && !thread.plan) lines.push(finding, askTimeForOne);
+  return {
+    ...thread,
+    plan: fileName,
+    ask: thread.ask === 'plan' ? 'topic' : thread.ask,
+    messages: [...thread.messages, { from: 'you', text: fileName, card: 'file' }, ...lines.map(text => ({ from: 'beni' as const, text }))],
+  };
 }
 
 /** Adds the user's text and Beni's scripted reply. */
@@ -66,17 +86,22 @@ export function sendText(thread: DemoThread, raw: string, name: string): DemoThr
   const answer = parseConfirmation(text);
   switch (thread.ask) {
     case 'first-text':
-      return reply({ ask: 'topic' },
+      return reply({ ask: 'plan' },
         `Hey, ${name}! I’m Beni, an AI assistant for your health benefits.`,
         { from: 'beni', text: 'Save my card so you know it’s me.', card: 'contact' },
-        'What should we do first?');
+        'Now, can you send me your care plan? The PDF from your insurer works best.');
     case 'topic':
-      if (/dental|benefit|cover|plan|teeth/.test(lower)) return reply({ ask: 'plan' }, 'I’ll need your plan to answer that. Want to try it with a sample one?');
+      if (/dental|benefit|cover|plan|teeth/.test(lower)) {
+        return thread.plan
+          ? reply({ ask: 'offer-time' }, finding, askTimeForOne)
+          : reply({ ask: 'offer-time' }, 'I won’t guess at your coverage without your care plan. Tap + to send it, or we can find time for a visit now.');
+      }
       if (/time|calendar|care|visit|appointment/.test(lower)) return reply({ ask: 'when' }, askWhen);
       break;
     case 'plan':
-      if (answer === 'no' || lower === 'not now') return reply({ ask: 'offer-time' }, 'No problem. I won’t guess at your coverage without it. I can still help you find time for a visit.');
-      if (answer === 'yes' || /sample|try/.test(lower)) return reply({ ask: 'offer-time' }, 'Found it. The sample plan covers 2 preventive dental visits a year (page 4).', 'Want to find time for one?');
+      if (answer === 'no' || lower === 'not now') return reply({ ask: 'topic' }, 'No problem. You can send it later with the + button.', askTopic);
+      if (/sample/.test(lower)) return reply({ ask: 'topic', plan: samplePlan }, 'Okay, I’ll use a sample plan.', askTopic);
+      if (answer === 'yes' || /upload|send|pdf/.test(lower)) return reply({}, 'Great. Tap Upload care plan and choose the PDF.');
       break;
     case 'offer-time':
       if (answer === 'no' || lower === 'not now') return reply({ ask: 'style' }, `Okay, we’ll leave it there. ${askStyle}`);

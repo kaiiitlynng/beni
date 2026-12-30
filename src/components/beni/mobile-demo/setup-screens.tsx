@@ -119,15 +119,15 @@ export function MobileDemoSetup({ returning = false, onExit }: { returning?: boo
         <div className="beni-setup-content">
         <div className="beni-setup-cue" aria-hidden="true">🌱</div><h1 ref={heading} tabIndex={-1}>All set, {displayName}.</h1>
         <p>To keep Beni handy, touch and hold the thread in Messages, then tap <strong>Pin</strong>.</p>
-        <dl className="beni-setup-summary"><div><dt>Name</dt><dd>{name}</dd></div><div><dt>Reply style</dt><dd>{thread.style}</dd></div><div><dt>Calendar hold</dt><dd>{thread.held ? thread.slot : 'None'}</dd></div></dl>
-        <p className="beni-setup-note">This was a demo. No account was created, and no texts or calendar holds left this page.</p>
+        <dl className="beni-setup-summary"><div><dt>Name</dt><dd>{name}</dd></div><div><dt>Care plan</dt><dd className="beni-setup-file-name">{thread.plan ?? 'Not added'}</dd></div><div><dt>Reply style</dt><dd>{thread.style}</dd></div><div><dt>Calendar hold</dt><dd>{thread.held ? thread.slot : 'None'}</dd></div></dl>
+        <p className="beni-setup-note">This was a demo. No account was created, and no texts, files or calendar holds left this page.</p>
         </div>
         <div className="beni-setup-footer"><Button size="lg" onClick={onExit}>Restart demo</Button><Button variant="ghost" onClick={() => go('thread')}>Back to Messages</Button></div>
       </div>}
     </div>
     <Sheet open={sheet !== null} onOpenChange={open => { if (!open) setSheet(null); }}><SheetContent side="bottom" className="beni-setup-sheet">
       <SheetHeader><SheetTitle>{`${sheet ?? ''} preview`}</SheetTitle><SheetDescription>Demo information, not a legal agreement.</SheetDescription></SheetHeader>
-      <div className="beni-setup-sheet-body"><p>{sheet === 'Terms' ? 'This walkthrough lets you try setup with temporary entries. Restarting or reloading clears your choices. It does not create an account or connect a service.' : sheet === 'SMS Terms' ? 'In a real text service, sending the first text is how you agree to get replies. Frequency varies, message and data rates may apply, STOP ends texts and HELP requests help. This demo sends no messages.' : 'Names, numbers and preferences entered here stay in temporary page state. They are not submitted to Beni or saved by this walkthrough.'}</p><Button onClick={() => setSheet(null)}>Got it</Button></div>
+      <div className="beni-setup-sheet-body"><p>{sheet === 'Terms' ? 'This walkthrough lets you try setup with temporary entries. Restarting or reloading clears your choices. It does not create an account or connect a service.' : sheet === 'SMS Terms' ? 'In a real text service, sending the first text is how you agree to get replies. Frequency varies, message and data rates may apply, STOP ends texts and HELP requests help. This demo sends no messages.' : 'Names, numbers, preferences and the name of any file you choose stay in temporary page state. Files are never opened or uploaded. Your entries are not submitted to Beni or saved by this walkthrough.'}</p><Button onClick={() => setSheet(null)}>Got it</Button></div>
     </SheetContent></Sheet>
   </main>;
 }
