@@ -387,7 +387,7 @@ button,a,input { -webkit-tap-highlight-color: transparent; }
 .beni-plan-head { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; }
 .beni-plan-head p { font-size: 14px; color: var(--muted-foreground); }
 .beni-plan-head h2 { font: 500 20px/1.25 var(--font-sans); }
-.beni-plan-logo { width: 64px; height: 64px; flex-shrink: 0; padding: 8px; border-radius: 14px; background: #fff; object-fit: contain; }
+.beni-plan-logo { width: 104px; height: 56px; flex-shrink: 0; padding: 8px; border-radius: 14px; background: #fff; object-fit: contain; }
 .beni-setup-summary { display: grid; grid-template-columns: minmax(0, 1fr); font-size: 15px; }
 .beni-setup-summary > div { display: flex; justify-content: space-between; gap: 16px; padding-block: 12px; border-top: 1px solid var(--demo-line); }
 .beni-plan .beni-setup-summary > div:last-child { padding-bottom: 0; }

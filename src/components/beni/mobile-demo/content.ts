@@ -10,8 +10,8 @@ export const demoBeniNumber = '+1 (415) 555-0100';
 
 /** A real insurer and plan name with a placeholder employer and benefits. Everyone sees this one, because no file is ever opened. The member name comes from the name step. */
 export const demoPlan = {
-  insurer: 'Blue Cross Blue Shield of Massachusetts',
-  name: 'Blue Care Elect Preferred PPO',
+  insurer: 'Aetna',
+  name: 'Open Choice PPO',
   details: [
     { label: 'Coverage', value: 'Medical, dental, vision' },
     { label: 'Through', value: 'HubSpot' },

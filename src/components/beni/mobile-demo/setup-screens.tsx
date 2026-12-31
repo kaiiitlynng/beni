@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { InputOTP, InputOTPGroup, InputOTPSlot } from '@/components/ui/input-otp';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
-import planLogo from '@/assets/bcbs-ma.svg';
+import planLogo from '@/assets/aetna.svg';
 import { demoPlan } from './content';
 import { PlanCard } from './insurance-screen';
 import { NumberPad } from './number-pad';
@@ -145,7 +145,7 @@ export function MobileDemoSetup({ returning = false, onExit }: { returning?: boo
         <button type="button" className="beni-setup-upload" onClick={() => go('review')}>
           <span aria-hidden="true"><Upload /></span>
           <strong>Attach your plan</strong>
-          PDF from your HR portal or insurer’s app
+          .pdf, .doc, .docx, .jpg, .png
         </button>
         <div className="beni-setup-buttons"><Button size="lg" onClick={() => go('review')}>Choose plan</Button></div>
       </div>}
@@ -163,7 +163,7 @@ export function MobileDemoSetup({ returning = false, onExit }: { returning?: boo
       {step === 'complete' && <div className="beni-setup-form">
         <h1 ref={heading} tabIndex={-1}>You’re all set, {name}</h1>
         <p className="beni-setup-subtitle">Pin Beni in Messages so it’s easy to find</p>
-        <dl className="beni-setup-summary"><div><dt>Name</dt><dd>{name} {lastName}</dd></div><div><dt>Email</dt><dd className="beni-setup-truncate">{email}</dd></div><div><dt>Insurance</dt><dd>{demoPlan.name}</dd></div><div><dt>Reply style</dt><dd>{thread.style}</dd></div><div><dt>Calendar hold</dt><dd>{thread.held ? thread.slot : 'None'}</dd></div></dl>
+        <dl className="beni-setup-summary"><div><dt>Name</dt><dd>{name} {lastName}</dd></div><div><dt>Email</dt><dd className="beni-setup-truncate">{email}</dd></div><div><dt>Insurance</dt><dd>{demoPlan.insurer} {demoPlan.name}</dd></div><div><dt>Reply style</dt><dd>{thread.style}</dd></div><div><dt>Calendar hold</dt><dd>{thread.held ? thread.slot : 'None'}</dd></div></dl>
         <div className="beni-setup-buttons"><Button size="lg" onClick={onExit}>Done</Button><Button variant="link" onClick={() => go('thread')}>Back to Messages</Button></div>
       </div>}
     </div>

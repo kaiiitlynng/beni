@@ -72,7 +72,7 @@ export function sendText(thread: DemoThread, raw: string, name: string): DemoThr
       return reply({ ask: 'topic' },
         `Hey ${name}! I’m Beni, your AI assistant for health insurance.`,
         { from: 'beni', text: 'First, save my contact 👇', card: 'contact' },
-        `I’ve got your ${demoPlan.name} plan. ${askTopic}`);
+        `I’ve got your ${demoPlan.insurer} ${demoPlan.name} plan. ${askTopic}`);
     case 'topic':
       if (/dental|benefit|cover|plan|teeth/.test(lower)) return reply({ ask: 'offer-time' }, finding, askTimeForOne);
       if (/time|calendar|care|visit|appointment/.test(lower)) return reply({ ask: 'when' }, askWhen);
