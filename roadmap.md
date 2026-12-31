@@ -10,6 +10,7 @@
 - [x] Stage 2: Phone, code, name/style and destination screens; temporary state and simulated Messages
 - [x] Text-first onboarding (from Instinct research): phone, code and name on the web; user sends the first text; contact card, care plan upload (file name only, never read), first task, hold approval and reply style happen in the thread
 - [x] Screens restructured from the Instinct screenshots: sign in, code, basics, insurance PDF review and connect, channel, then an Apple-style iMessage or SMS thread
+- [x] Review round (Dec 2026): Instinct-based spacing and field states, no circle logo or back button, iMessage-style opening texts, country code dropdown, number pad with From Messages, plan card review, no channel step, Messages screens sized from iOS 26 screenshots. Choose PDF shows a fictional plan and opens no file
 - [ ] Stage 3: Rest of the conversational flow (connections, notifications, richer cards) — waits for review of the text-first thread
 - [ ] Stage 4: Edge states, chat controls and final accessibility — waits for Stage 3 review
  

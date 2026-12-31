@@ -18,27 +18,47 @@ afterEach(() => {
 
 const tap = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
 const fill = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
-const pickFile = (name: string) => fireEvent.change(screen.getByLabelText('Health insurance PDF'), { target: { files: [new File(['x'], name)] } });
 function reachCode() { fill('Mobile number', '4155550123'); tap('Send code'); }
-function reachInsurance() {
-  reachCode(); tap('From Messages 123456');
+function reachThread() {
+  reachCode(); fill('Verification code', '123456');
   fill('First name', '  Kaitlyn '); fill('Last name', 'Test'); fill('Email', 'k@example.com'); tap('Continue');
+  tap('Choose PDF'); tap('Text Beni');
 }
 const setup = (onExit = vi.fn()) => { render(<MobileDemoSetup onExit={onExit} />); return onExit; };
 
-it('formats US numbers and checks email', () => {
-  expect(phoneDigits('+1 (415) 555-0123')).toBe('4155550123');
-  expect(formatDemoPhone('4155550123')).toBe('(415) 555-0123');
-  expect(validDemoPhone('41555')).toBe(false);
-  expect(validDemoPhone('4155550123')).toBe(true);
+it('formats numbers for each country and checks email', () => {
+  expect(phoneDigits('+1 (415) 555-0123', 'US')).toBe('4155550123');
+  expect(formatDemoPhone('4155550123', 'US')).toBe('(415) 555-0123');
+  expect(phoneDigits('+44 07700 900123', 'GB')).toBe('7700900123');
+  expect(formatDemoPhone('7700900123', 'GB')).toBe('7700 900 123');
+  expect(phoneDigits('9100000001', 'IN')).toBe('9100000001');
+  expect(formatDemoPhone('412', 'AU')).toBe('412');
+  expect(validDemoPhone('41555', 'US')).toBe(false);
+  expect(validDemoPhone('4155550123', 'US')).toBe(true);
+  expect(validDemoPhone('412345678', 'AU')).toBe(true);
   expect(validDemoEmail('you@example.com')).toBe(true);
   expect(validDemoEmail('you@example')).toBe(false);
   expect(['123456', '999999', '654321'].map(demoCodeResult)).toEqual(['verified', 'expired', 'invalid']);
 });
-it('requires a complete number', () => {
+it('requires a complete number for the chosen country', () => {
   setup();
   fill('Mobile number', '41555'); tap('Send code');
-  expect(screen.getByRole('alert')).toHaveTextContent('complete 10-digit US mobile number');
+  expect(screen.getByRole('alert')).toHaveTextContent('United States numbers have 10 digits');
+  fill('Country code', 'AU'); fill('Mobile number', '0412345678'); tap('Send code');
+  expect(screen.getByRole('button', { name: 'Change number +61 412 345 678' })).toBeVisible();
+});
+it('opens the number pad when the code boxes are tapped, and fills from Messages', () => {
+  setup(); reachCode();
+  expect(screen.queryByRole('group', { name: 'Number pad' })).toBeNull();
+  const boxes = screen.getByLabelText('Verification code');
+  fireEvent.focus(boxes);
+  const pad = within(screen.getByRole('group', { name: 'Number pad' }));
+  for (const key of ['Digit 1', 'Digit 2', 'Delete']) fireEvent.click(pad.getByRole('button', { name: key }));
+  expect(boxes).toHaveValue('1');
+  fireEvent.blur(boxes);
+  expect(screen.queryByRole('group', { name: 'Number pad' })).toBeNull();
+  fireEvent.focus(boxes); tap('From Messages 123456');
+  expect(screen.getByRole('heading', { name: 'Nice to meet you' })).toBeVisible();
 });
 it('checks the code on the sixth digit and clears a wrong or expired one', () => {
   setup(); reachCode();
@@ -46,7 +66,7 @@ it('checks the code on the sixth digit and clears a wrong or expired one', () =>
   expect(screen.getByRole('alert')).toHaveTextContent('doesn’t match');
   expect(screen.getByLabelText('Verification code')).toHaveValue('');
   fill('Verification code', '999999');
-  expect(screen.getByRole('alert')).toHaveTextContent('has expired');
+  expect(screen.getByRole('alert')).toHaveTextContent('code expired');
   fill('Verification code', '123456');
   expect(screen.getByRole('heading', { name: 'Nice to meet you' })).toBeVisible();
 });
@@ -63,57 +83,44 @@ it('requires both names and a valid email, and can sign out', () => {
   tap('Continue');
   expect(screen.getByRole('alert')).toHaveTextContent('first and last name');
   fill('First name', 'Kaitlyn'); fill('Last name', 'Test'); fill('Email', 'nope'); tap('Continue');
-  expect(screen.getByRole('alert')).toHaveTextContent('email address');
+  expect(screen.getByRole('alert')).toHaveTextContent('email doesn’t look right');
   tap('Sign out');
   expect(onExit).toHaveBeenCalledOnce();
 });
-it('connects an insurance PDF only after review, then texts over iMessage', () => {
-  const onExit = setup(); reachInsurance();
-  pickFile('photo.png');
-  expect(screen.getByRole('alert')).toHaveTextContent('PDF');
-  pickFile('my-plan.pdf');
-  expect(screen.getByRole('heading', { name: 'Review your plan' })).toBeVisible();
-  expect(screen.getByText(/doesn’t open your file/)).toBeVisible();
-  expect(screen.getByText('Preventive dental')).toBeVisible();
-  tap('Connect to Beni');
-  expect(screen.getByRole('radio', { name: 'iMessage' })).toBeChecked();
-  expect(screen.getByText(/Reply STOP to stop or HELP for help/)).toBeVisible();
-  tap('Send a text');
+it('goes from Choose PDF to the plan, straight into Messages, and on to the end', () => {
+  const onExit = setup(); reachCode(); fill('Verification code', '123456');
+  fill('First name', '  Kaitlyn '); fill('Last name', 'Test'); fill('Email', 'k@example.com'); tap('Continue');
+  expect(screen.queryByText(/skip for now|sample plan/i)).toBeNull();
+  expect(document.querySelector('input[type="file"]')).toBeNull();
+  tap('Choose PDF');
+  expect(screen.getByRole('heading', { name: 'Does this look right?' })).toBeVisible();
+  expect(screen.getByRole('img', { name: 'Fernway Health logo' })).toBeVisible();
+  expect(screen.getByRole('heading', { name: 'Gold PPO' })).toBeVisible();
+  tap('Not my plan'); tap('Choose PDF'); tap('Text Beni');
   expect(screen.getByRole('heading', { name: 'New iMessage' })).toBeVisible();
   expect(screen.getByLabelText('Message')).toHaveValue('Hey Beni!');
   tap('Send');
   const log = screen.getByRole('log');
   expect(log).toHaveTextContent('Encrypted');
-  expect(log).toHaveTextContent('Hey, Kaitlyn! I’m Beni, an AI assistant');
-  expect(log).toHaveTextContent('I’ve got your plan.');
+  expect(log).toHaveTextContent('Hey Kaitlyn! I’m Beni, your AI assistant');
+  expect(log).toHaveTextContent('I’ve got your Fernway Health Gold PPO plan.');
   expect(log).toHaveTextContent(/Read \d/);
   expect(screen.getByRole('heading', { name: 'Maybe: Beni' })).toBeVisible();
   tap('Save contact');
-  expect(screen.getByRole('heading', { name: 'beni 🌱' })).toBeVisible();
-  for (const reply of ['Check my dental benefits', 'Find a time', 'Mornings', 'Yes, hold it', 'Keep it short', 'Finish']) tap(reply);
-  expect(screen.getByRole('heading', { name: 'All set, Kaitlyn.' })).toBeVisible();
-  for (const value of ['Kaitlyn Test', 'k@example.com', 'my-plan.pdf', 'iMessage', 'Keep it short', 'Tuesday at 9:00 AM']) expect(screen.getByText(value)).toBeVisible();
+  expect(screen.getByRole('heading', { name: 'Beni' })).toBeVisible();
+  for (const reply of ['Dental coverage', 'Find a time', 'Before work', 'Yes, hold it', 'Keep it short', 'Finish']) tap(reply);
+  expect(screen.getByRole('heading', { name: 'You’re all set, Kaitlyn' })).toBeVisible();
+  for (const value of ['Kaitlyn Test', 'k@example.com', 'Fernway Health Gold PPO', 'Keep it short', 'Tuesday at 8:00 AM']) expect(screen.getByText(value)).toBeVisible();
   tap('Restart demo');
   expect(onExit).toHaveBeenCalledOnce();
 });
-it('does not connect a plan that was reviewed but skipped, and asks for it in an SMS thread', () => {
-  setup(); reachInsurance();
-  tap('Use a sample plan'); tap('Skip for now');
-  fireEvent.click(screen.getByRole('radio', { name: 'SMS' })); tap('Send a text');
-  expect(screen.getByRole('heading', { name: 'New Message' })).toBeVisible();
-  tap('Send');
-  const log = screen.getByRole('log');
-  expect(log).toHaveTextContent('Text Message · SMS');
-  expect(log).not.toHaveTextContent('Encrypted');
-  expect(log).not.toHaveTextContent(/Read \d/);
-  expect(log).toHaveTextContent('send me your health insurance PDF');
-  expect(screen.getByRole('button', { name: 'Upload insurance PDF' })).toBeVisible();
-  pickFile('late.pdf');
-  expect(log).toHaveTextContent('late.pdf');
-  expect(log).toHaveTextContent('This demo doesn’t open your file');
+it('has no back button on the setup screens', () => {
+  setup();
+  const none = () => expect(screen.queryByRole('button', { name: /back/i })).toBeNull();
+  none(); reachCode(); none(); fill('Verification code', '123456'); none();
 });
-it('types with the on-screen keyboard', () => {
-  setup(); reachInsurance(); tap('Skip for now'); tap('Send a text');
+it('types with the on-screen keyboard, which hides when the thread is tapped', () => {
+  setup(); reachThread();
   const keys = within(screen.getByRole('group', { name: 'On-screen keyboard' }));
   const press = (name: string) => fireEvent.click(keys.getByRole('button', { name }));
   fill('Message', '');
@@ -121,24 +128,28 @@ it('types with the on-screen keyboard', () => {
   expect(screen.getByLabelText('Message')).toHaveValue('Hi 2');
   press('Return');
   expect(screen.getByRole('log')).toHaveTextContent('Hi 2');
+  fireEvent.click(screen.getByRole('log'));
   expect(screen.queryByRole('group', { name: 'On-screen keyboard' })).toBeNull();
+  fireEvent.click(screen.getByLabelText('Message'));
+  expect(screen.getByRole('group', { name: 'On-screen keyboard' })).toBeVisible();
 });
 it('keeps the thread when stepping back and returning', () => {
-  setup(); reachInsurance(); tap('Skip for now'); tap('Send a text'); tap('Send');
-  tap('Back'); tap('Back to Messages');
+  setup(); reachThread(); tap('Send');
+  tap('Back'); tap('Text Beni');
   expect(screen.getByRole('log')).toHaveTextContent('Hey Beni!');
   expect(screen.getByLabelText('Message')).toHaveValue('');
 });
-it('shows Beni typing before the reply unless motion is reduced', () => {
+it('shows the filled code and Beni typing unless motion is reduced', () => {
   vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
   vi.useFakeTimers();
-  setup(); reachInsurance(); tap('Use a sample plan');
-  expect(screen.getByRole('heading', { name: 'Reading your plan' })).toBeVisible();
-  act(() => { vi.advanceTimersByTime(1200); });
-  tap('Connect to Beni'); tap('Send a text'); tap('Send');
+  setup(); reachCode(); fill('Verification code', '123456');
+  expect(screen.getByLabelText('Verification code')).toHaveValue('123456');
+  act(() => { vi.advanceTimersByTime(450); });
+  fill('First name', 'Kaitlyn'); fill('Last name', 'Test'); fill('Email', 'k@example.com'); tap('Continue');
+  tap('Choose PDF'); tap('Text Beni'); tap('Send');
   expect(screen.getByLabelText('Beni is typing')).toBeVisible();
   expect(screen.getByRole('log')).not.toHaveTextContent('I’m Beni');
   act(() => { vi.advanceTimersByTime(900); });
   expect(screen.queryByLabelText('Beni is typing')).toBeNull();
-  expect(screen.getByRole('log')).toHaveTextContent('I’ve got the sample plan ready.');
+  expect(screen.getByRole('log')).toHaveTextContent('I’m Beni');
 });

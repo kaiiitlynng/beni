@@ -10,23 +10,18 @@ export function MobileDemoOpening({ children, started, onStart, onReturning }: {
   useEffect(() => { setReady(true); }, []);
 
   return <div className="beni-demo-browser">
-    <div className={`beni-demo-canvas${started ? ' beni-demo-started' : ''}`} data-testid="Mobile demo">
-      {!started ? <>
-        <header className="beni-demo-top"><span className="wordmark">beni.</span></header>
-        <section className="beni-demo-intro" aria-label="Welcome to Beni">
-          <h1>A little room<br />for your care.</h1>
-        </section>
-        <div className="beni-bubble-playground" aria-hidden="true">
-          {openingPrompts.map((prompt, index) => <div key={prompt.text} className={`bubble beni-play-bubble beni-play-bubble-${index}`}>
-            <span>{prompt.emoji}</span>{prompt.text}
-          </div>)}
+    <div className="beni-demo-canvas" data-testid="Mobile demo">
+      {started ? children : <main className="beni-demo-opening">
+        <span className="wordmark">beni.</span>
+        <h1>Your health insurance partner</h1>
+        <div className="beni-demo-texts" aria-hidden="true">
+          {openingPrompts.map((text, index) => <p key={text} className={`ios-bubble${index === openingPrompts.length - 1 ? ' ios-tail' : ''}`}>{text}</p>)}
         </div>
-        <div className="beni-demo-actions">
+        <div className="beni-setup-buttons">
           <Button size="lg" disabled={!ready} onClick={onStart}>Get started</Button>
-          <Button variant="link" onClick={onReturning}>I already have an account</Button>
+          <Button variant="link" disabled={!ready} onClick={onReturning}>I already have an account</Button>
         </div>
-      </> : <div className="beni-demo-existing">{children}</div>}
-      <div className="beni-traveling-avatar" aria-hidden="true"><div className="phone-avatar">b.</div></div>
+      </main>}
     </div>
   </div>;
 }

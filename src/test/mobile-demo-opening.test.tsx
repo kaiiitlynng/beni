@@ -17,7 +17,9 @@ it('starts setup directly without selecting or carrying a first message', () => 
 it('does not trigger either entry action when a visual bubble is clicked', () => {
   const onStart = vi.fn(); const onReturning = vi.fn();
   render(<MobileDemoOpening started={false} onStart={onStart} onReturning={onReturning}><p>Next step</p></MobileDemoOpening>);
-  fireEvent.click(screen.getByText('Help me find time for care'));
+  expect(screen.getByRole('heading', { name: 'Your health insurance partner' })).toBeVisible();
+  expect(document.querySelectorAll('.ios-bubble')).toHaveLength(3);
+  fireEvent.click(screen.getByText('Can I see a dentist after work?'));
   expect(onStart).not.toHaveBeenCalled();
   expect(onReturning).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole('button', { name: 'I already have an account' }));
