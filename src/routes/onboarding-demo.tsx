@@ -5,7 +5,7 @@ import { MobileDemoOpening } from '@/components/beni/mobile-demo/open-screen';
 import { MobileDemoSetup } from '@/components/beni/mobile-demo/setup-screens';
 
 export const Route = createFileRoute('/onboarding-demo')({
-  head: () => pageHead('Setup demo', 'Try Beni’s mobile setup and iPhone Messages walkthrough without creating an account.'),
+  head: () => pageHead('Get started', 'Set up Beni, your health insurance partner, and start texting.'),
   component: OnboardingDemo,
 });
 

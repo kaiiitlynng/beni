@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { ChevronDown, ChevronRight, FileText } from 'lucide-react';
+import { ChevronDown, ChevronRight, Upload } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { InputOTP, InputOTPGroup, InputOTPSlot } from '@/components/ui/input-otp';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import planLogo from '@/assets/bcbs-ma.svg';
 import { demoPlan } from './content';
 import { PlanCard } from './insurance-screen';
 import { NumberPad } from './number-pad';
@@ -12,7 +13,13 @@ import { MobileDemoThread, type ThreadTimes } from './thread-screen';
 import { newThread, type DemoThread } from './thread-script';
 
 type Step = 'phone' | 'code' | 'name' | 'insurance' | 'review' | 'thread' | 'complete';
-type PreviewSheet = 'Terms' | 'SMS Terms' | 'Privacy' | null;
+type LegalSheet = 'terms' | 'sms' | 'privacy';
+
+const legal: Record<LegalSheet, { title: string; text: string }> = {
+  terms: { title: 'Terms of Service', text: 'Beni helps you understand your health plan and find time for care. It isn’t medical advice, and your insurer has the final say on what’s covered.' },
+  sms: { title: 'SMS Terms', text: 'Texting Beni first is how you agree to get replies. Message frequency varies, and message and data rates may apply. Reply STOP to stop or HELP for help.' },
+  privacy: { title: 'Privacy Policy', text: 'Your name, email and number stay on this page. They aren’t saved or shared, and they clear when you reload.' },
+};
 
 /** All actions stay in React state. No auth, storage, provider calls or external messaging. */
 export function MobileDemoSetup({ returning = false, onExit }: { returning?: boolean; onExit: () => void }) {
@@ -26,7 +33,7 @@ export function MobileDemoSetup({ returning = false, onExit }: { returning?: boo
   const [name, setName] = useState('');
   const [lastName, setLastName] = useState('');
   const [email, setEmail] = useState('');
-  const [sheet, setSheet] = useState<PreviewSheet>(null);
+  const [sheet, setSheet] = useState<LegalSheet | null>(null);
   const [contactAdded, setContactAdded] = useState(false);
   const [thread, setThread] = useState<DemoThread>(newThread);
   const [times, setTimes] = useState<ThreadTimes | null>(null);
@@ -39,6 +46,8 @@ export function MobileDemoSetup({ returning = false, onExit }: { returning?: boo
   const verified = code === demoCode;
 
   useEffect(() => { heading.current?.focus(); }, [step]);
+  /** Loads the logo early so the plan card never appears with a gap. */
+  useEffect(() => { new Image().src = planLogo; }, []);
   useEffect(() => {
     if (resendSeconds <= 0 || step !== 'code') return;
     const timer = window.setTimeout(() => setResendSeconds(value => Math.max(0, value - 1)), 1000);
@@ -82,7 +91,7 @@ export function MobileDemoSetup({ returning = false, onExit }: { returning?: boo
     setThread(next);
   }
   const errorText = error && <p id="demo-setup-error" role="alert" className="beni-setup-error">{error}</p>;
-  const legalLink = (label: Exclude<PreviewSheet, null>, text: string) => <button type="button" onClick={() => setSheet(label)}>{text}</button>;
+  const legalLink = (name: LegalSheet, label: string) => <button type="button" onClick={() => setSheet(name)}>{label}</button>;
 
   if (step === 'thread') return <MobileDemoThread name={name} thread={thread} times={times} contactSaved={contactAdded} onChange={changeThread} onSaveContact={() => setContactAdded(true)} onBack={() => go('review')} onFinish={() => go('complete')} />;
 
@@ -90,7 +99,7 @@ export function MobileDemoSetup({ returning = false, onExit }: { returning?: boo
     <div className="beni-setup-body" key={step}>
       {step === 'phone' && <form onSubmit={submitPhone} className="beni-setup-form" noValidate>
         <h1 ref={heading} tabIndex={-1}>{returning ? 'Welcome back' : 'Sign in to Beni'}</h1>
-        <p className="beni-setup-subtitle">We’ll text you a code. No password to remember.</p>
+        <p className="beni-setup-subtitle">We’ll text you a code to sign in</p>
         <div className="beni-setup-phone">
           <div className="beni-setup-country">
             <span aria-hidden="true">{dial.flag}</span><ChevronDown aria-hidden="true" />
@@ -103,7 +112,7 @@ export function MobileDemoSetup({ returning = false, onExit }: { returning?: boo
         </div>
         {errorText}
         <div className="beni-setup-buttons"><Button type="submit" size="lg">Send code</Button></div>
-        <p className="beni-setup-legal">By tapping “Send code”, you agree to Beni’s {legalLink('Terms', 'Terms of Service')} and {legalLink('SMS Terms', 'SMS Terms')}, and acknowledge the {legalLink('Privacy', 'Privacy Policy')}. Message and data rates may apply. Reply STOP to stop or HELP for help.</p>
+        <p className="beni-setup-legal beni-setup-terms">By continuing, you agree to our {legalLink('terms', 'Terms')}, {legalLink('sms', 'SMS Terms')} and {legalLink('privacy', 'Privacy Policy')}. Message and data rates may apply.</p>
       </form>}
 
       {step === 'code' && <div className="beni-setup-form">
@@ -114,7 +123,7 @@ export function MobileDemoSetup({ returning = false, onExit }: { returning?: boo
         {notice && <p role="status" className="beni-setup-note">{notice}</p>}
         {!resendOpen
           ? <Button type="button" variant="link" className="beni-setup-inline" onClick={() => setResendOpen(true)}>Didn’t get a code?<ChevronRight /></Button>
-          : <Button type="button" variant="link" className="beni-setup-inline" disabled={resendSeconds > 0} onClick={() => { setCode(''); setError(''); setResendSeconds(30); setNotice('A new demo code is ready.'); }}>{resendSeconds > 0 ? `Resend code in ${resendSeconds}s` : 'Resend code'}</Button>}
+          : <Button type="button" variant="link" className="beni-setup-inline" disabled={resendSeconds > 0} onClick={() => { setCode(''); setError(''); setResendSeconds(30); setNotice('We sent a new code.'); }}>{resendSeconds > 0 ? `Resend code in ${resendSeconds}s` : 'Resend code'}</Button>}
       </div>}
 
       {step === 'name' && <form onSubmit={submitName} className="beni-setup-form" noValidate>
@@ -131,20 +140,20 @@ export function MobileDemoSetup({ returning = false, onExit }: { returning?: boo
       </form>}
 
       {step === 'insurance' && <div className="beni-setup-form">
-        <h1 ref={heading} tabIndex={-1}>Add your health insurance</h1>
+        <h1 ref={heading} tabIndex={-1}>Add your plan</h1>
         <p className="beni-setup-subtitle">From your new job, a parent’s plan or one you picked yourself</p>
-        <div className="beni-setup-upload">
-          <FileText aria-hidden="true" />
-          <p><strong>Plan summary PDF</strong>Usually in your HR portal or your insurer’s app</p>
-        </div>
-        <div className="beni-setup-buttons"><Button size="lg" onClick={() => go('review')}>Choose PDF</Button></div>
-        <p className="beni-setup-legal">This demo uses a made-up plan, so it won’t open your files.</p>
+        <button type="button" className="beni-setup-upload" onClick={() => go('review')}>
+          <span aria-hidden="true"><Upload /></span>
+          <strong>Attach your plan</strong>
+          PDF from your HR portal or insurer’s app
+        </button>
+        <div className="beni-setup-buttons"><Button size="lg" onClick={() => go('review')}>Choose plan</Button></div>
       </div>}
 
       {step === 'review' && <div className="beni-setup-form">
         <h1 ref={heading} tabIndex={-1}>Does this look right?</h1>
         <p className="beni-setup-subtitle">Here’s the plan we found</p>
-        <PlanCard />
+        <PlanCard member={`${name} ${lastName}`} />
         <div className="beni-setup-buttons">
           <Button size="lg" onClick={() => go('thread')}>Text Beni</Button>
           <Button variant="link" onClick={() => go('insurance')}>Not my plan</Button>
@@ -154,15 +163,14 @@ export function MobileDemoSetup({ returning = false, onExit }: { returning?: boo
       {step === 'complete' && <div className="beni-setup-form">
         <h1 ref={heading} tabIndex={-1}>You’re all set, {name}</h1>
         <p className="beni-setup-subtitle">Pin Beni in Messages so it’s easy to find</p>
-        <dl className="beni-setup-summary"><div><dt>Name</dt><dd>{name} {lastName}</dd></div><div><dt>Email</dt><dd className="beni-setup-truncate">{email}</dd></div><div><dt>Insurance</dt><dd>{demoPlan.insurer} {demoPlan.name}</dd></div><div><dt>Reply style</dt><dd>{thread.style}</dd></div><div><dt>Calendar hold</dt><dd>{thread.held ? thread.slot : 'None'}</dd></div></dl>
-        <p className="beni-setup-note">This was a demo. No account was created, and no texts or calendar holds left this page.</p>
-        <div className="beni-setup-buttons"><Button size="lg" onClick={onExit}>Restart demo</Button><Button variant="link" onClick={() => go('thread')}>Back to Messages</Button></div>
+        <dl className="beni-setup-summary"><div><dt>Name</dt><dd>{name} {lastName}</dd></div><div><dt>Email</dt><dd className="beni-setup-truncate">{email}</dd></div><div><dt>Insurance</dt><dd>{demoPlan.name}</dd></div><div><dt>Reply style</dt><dd>{thread.style}</dd></div><div><dt>Calendar hold</dt><dd>{thread.held ? thread.slot : 'None'}</dd></div></dl>
+        <div className="beni-setup-buttons"><Button size="lg" onClick={onExit}>Done</Button><Button variant="link" onClick={() => go('thread')}>Back to Messages</Button></div>
       </div>}
     </div>
     {step === 'code' && padOpen && <div ref={pad} className="beni-setup-pad"><NumberPad suggestion={demoCode} onSuggestion={() => enterCode(demoCode)} onDigit={digit => { if (code.length < 6) enterCode(code + digit); }} onDelete={() => { if (!verified) setCode(code.slice(0, -1)); }} /></div>}
     <Sheet open={sheet !== null} onOpenChange={open => { if (!open) setSheet(null); }}><SheetContent side="bottom" className="beni-setup-sheet">
-      <SheetHeader><SheetTitle>{`${sheet ?? ''} preview`}</SheetTitle><SheetDescription>Demo information, not a legal agreement.</SheetDescription></SheetHeader>
-      <div className="beni-setup-sheet-body"><p>{sheet === 'Terms' ? 'This walkthrough lets you try setup with temporary entries. Restarting or reloading clears your choices. It does not create an account or connect a service.' : sheet === 'SMS Terms' ? 'In a real text service, sending the first text is how you agree to get replies. Frequency varies, message and data rates may apply, STOP ends texts and HELP requests help. This demo sends no messages.' : 'Your name, email, number and preferences stay in temporary page state. No files are opened or uploaded. Your entries are not submitted to Beni or saved by this walkthrough.'}</p><Button onClick={() => setSheet(null)}>Got it</Button></div>
+      {sheet && <><SheetHeader><SheetTitle>{legal[sheet].title}</SheetTitle><SheetDescription className="sr-only">{`A short summary of Beni’s ${legal[sheet].title}`}</SheetDescription></SheetHeader>
+      <div className="beni-setup-sheet-body"><p>{legal[sheet].text}</p><Button onClick={() => setSheet(null)}>Got it</Button></div></>}
     </SheetContent></Sheet>
   </main>;
 }

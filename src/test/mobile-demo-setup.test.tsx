@@ -13,6 +13,7 @@ beforeEach(() => {
 afterEach(() => {
   expect(fetchSpy).not.toHaveBeenCalled();
   expect(document.querySelector('a[href^="sms:"],a[download],input[type="password"]')).toBeNull();
+  expect(document.body).not.toHaveTextContent(/demo|sample/i);
   cleanup(); vi.useRealTimers(); vi.unstubAllGlobals();
 });
 
@@ -22,7 +23,7 @@ function reachCode() { fill('Mobile number', '4155550123'); tap('Send code'); }
 function reachThread() {
   reachCode(); fill('Verification code', '123456');
   fill('First name', '  Kaitlyn '); fill('Last name', 'Test'); fill('Email', 'k@example.com'); tap('Continue');
-  tap('Choose PDF'); tap('Text Beni');
+  tap('Choose plan'); tap('Text Beni');
 }
 const setup = (onExit = vi.fn()) => { render(<MobileDemoSetup onExit={onExit} />); return onExit; };
 
@@ -76,7 +77,7 @@ it('locks resend for 30 seconds', () => {
   expect(screen.getByRole('button', { name: 'Resend code in 30s' })).toBeDisabled();
   for (let second = 0; second < 30; second++) act(() => { vi.advanceTimersByTime(1000); });
   tap('Resend code');
-  expect(screen.getByRole('status')).toHaveTextContent('A new demo code is ready.');
+  expect(screen.getByRole('status')).toHaveTextContent('We sent a new code.');
 });
 it('requires both names and a valid email, and can sign out', () => {
   const onExit = setup(); reachCode(); fill('Verification code', '123456');
@@ -87,31 +88,33 @@ it('requires both names and a valid email, and can sign out', () => {
   tap('Sign out');
   expect(onExit).toHaveBeenCalledOnce();
 });
-it('goes from Choose PDF to the plan, straight into Messages, and on to the end', () => {
+it('goes from Choose plan to the plan, straight into Messages, and on to the end', () => {
   const onExit = setup(); reachCode(); fill('Verification code', '123456');
   fill('First name', '  Kaitlyn '); fill('Last name', 'Test'); fill('Email', 'k@example.com'); tap('Continue');
   expect(screen.queryByText(/skip for now|sample plan/i)).toBeNull();
   expect(document.querySelector('input[type="file"]')).toBeNull();
-  tap('Choose PDF');
+  tap('Attach your plan PDF from your HR portal or insurer’s app'); tap('Not my plan');
+  tap('Choose plan');
   expect(screen.getByRole('heading', { name: 'Does this look right?' })).toBeVisible();
-  expect(screen.getByRole('img', { name: 'Fernway Health logo' })).toBeVisible();
-  expect(screen.getByRole('heading', { name: 'Gold PPO' })).toBeVisible();
-  tap('Not my plan'); tap('Choose PDF'); tap('Text Beni');
+  expect(screen.getByRole('img', { name: 'Blue Cross Blue Shield of Massachusetts logo' })).toBeVisible();
+  expect(screen.getByRole('heading', { name: 'Blue Care Elect Preferred PPO' })).toBeVisible();
+  for (const value of ['Kaitlyn Test', 'HubSpot']) expect(screen.getByText(value)).toBeVisible();
+  tap('Not my plan'); tap('Choose plan'); tap('Text Beni');
   expect(screen.getByRole('heading', { name: 'New iMessage' })).toBeVisible();
   expect(screen.getByLabelText('Message')).toHaveValue('Hey Beni!');
   tap('Send');
   const log = screen.getByRole('log');
   expect(log).toHaveTextContent('Encrypted');
   expect(log).toHaveTextContent('Hey Kaitlyn! I’m Beni, your AI assistant');
-  expect(log).toHaveTextContent('I’ve got your Fernway Health Gold PPO plan.');
+  expect(log).toHaveTextContent('I’ve got your Blue Care Elect Preferred PPO plan.');
   expect(log).toHaveTextContent(/Read \d/);
   expect(screen.getByRole('heading', { name: 'Maybe: Beni' })).toBeVisible();
   tap('Save contact');
   expect(screen.getByRole('heading', { name: 'Beni' })).toBeVisible();
   for (const reply of ['Dental coverage', 'Find a time', 'Before work', 'Yes, hold it', 'Keep it short', 'Finish']) tap(reply);
   expect(screen.getByRole('heading', { name: 'You’re all set, Kaitlyn' })).toBeVisible();
-  for (const value of ['Kaitlyn Test', 'k@example.com', 'Fernway Health Gold PPO', 'Keep it short', 'Tuesday at 8:00 AM']) expect(screen.getByText(value)).toBeVisible();
-  tap('Restart demo');
+  for (const value of ['Kaitlyn Test', 'k@example.com', 'Blue Care Elect Preferred PPO', 'Keep it short', 'Tuesday at 8:00 AM']) expect(screen.getByText(value)).toBeVisible();
+  tap('Done');
   expect(onExit).toHaveBeenCalledOnce();
 });
 it('has no back button on the setup screens', () => {
@@ -146,10 +149,18 @@ it('shows the filled code and Beni typing unless motion is reduced', () => {
   expect(screen.getByLabelText('Verification code')).toHaveValue('123456');
   act(() => { vi.advanceTimersByTime(450); });
   fill('First name', 'Kaitlyn'); fill('Last name', 'Test'); fill('Email', 'k@example.com'); tap('Continue');
-  tap('Choose PDF'); tap('Text Beni'); tap('Send');
+  tap('Choose plan'); tap('Text Beni'); tap('Send');
   expect(screen.getByLabelText('Beni is typing')).toBeVisible();
   expect(screen.getByRole('log')).not.toHaveTextContent('I’m Beni');
   act(() => { vi.advanceTimersByTime(900); });
   expect(screen.queryByLabelText('Beni is typing')).toBeNull();
   expect(screen.getByRole('log')).toHaveTextContent('I’m Beni');
+});
+it('opens each legal summary without calling itself a demo', () => {
+  setup();
+  for (const [link, title] of [['Terms', 'Terms of Service'], ['SMS Terms', 'SMS Terms'], ['Privacy Policy', 'Privacy Policy']] as const) {
+    tap(link);
+    expect(screen.getByRole('dialog', { name: title })).not.toHaveTextContent(/demo|sample/i);
+    tap('Got it');
+  }
 });

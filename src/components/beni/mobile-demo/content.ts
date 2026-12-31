@@ -8,14 +8,13 @@ export const openingPrompts = [
 /** Fictional demo sender, never used for a real SMS link or provider call. */
 export const demoBeniNumber = '+1 (415) 555-0100';
 
-/** Fictional insurer and plan. Every demo visitor sees this one, because the demo never opens a file. */
+/** A real insurer and plan name with a placeholder employer and benefits. Everyone sees this one, because no file is ever opened. The member name comes from the name step. */
 export const demoPlan = {
-  insurer: 'Fernway Health',
-  name: 'Gold PPO',
+  insurer: 'Blue Cross Blue Shield of Massachusetts',
+  name: 'Blue Care Elect Preferred PPO',
   details: [
     { label: 'Coverage', value: 'Medical, dental, vision' },
-    { label: 'Who’s covered', value: 'Just you' },
-    { label: 'Through', value: 'Your employer' },
+    { label: 'Through', value: 'HubSpot' },
     { label: 'Plan year', value: 'Jan 1 – Dec 31, 2027' },
   ],
 } as const;

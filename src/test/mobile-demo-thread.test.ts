@@ -41,3 +41,8 @@ it('understands typed times around the workday', () => {
   expect(['before work', 'at lunch', 'after work', 'mornings', 'afternoon'].map(slot)).toEqual(['Tuesday at 8:00 AM', 'Wednesday at 12:00 PM', 'Thursday at 5:30 PM', 'Tuesday at 8:00 AM', 'Thursday at 5:30 PM']);
   expect(slot('whenever')).toBeNull();
 });
+it('never calls itself a demo in a reply', () => {
+  const end = run('Hey Beni!', 'what is the weather', 'Find a time', 'After work', 'Not now', 'Make it fun', 'thanks');
+  expect(end.ask).toBe('done');
+  expect(end.messages.map(message => message.text).join(' ')).not.toMatch(/demo|script/i);
+});
